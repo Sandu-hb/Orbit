@@ -1,21 +1,12 @@
 
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 
-interface LoginRequest {
-  username: string;
-  password: string;
-  expiresInMins?: number;
-}
+import type { AuthResponse, LoginCredentials, User } from './authTypes';
 
-export interface LoginResponse {
-  id: number;
-  username: string;
-  email: string;
-  firstName: string;
-  lastName: string;
-  image: string;
-  accessToken: string;
-  refreshToken: string;
+interface AuthRootState {
+  auth: {
+    accessToken: string | null;
+  };
 }
 
 export const authApi = createApi({
@@ -23,17 +14,34 @@ export const authApi = createApi({
 
   baseQuery: fetchBaseQuery({
     baseUrl: 'https://dummyjson.com/',
+
+    prepareHeaders: (headers, { getState }) => {
+      const token = (getState() as AuthRootState).auth.accessToken;
+
+      if (token) {
+        headers.set('Authorization', `Bearer ${token}`);
+      }
+
+      return headers;
+    },
   }),
 
   endpoints: (builder) => ({
-    login: builder.mutation<LoginResponse, LoginRequest>({
+    login: builder.mutation<AuthResponse, LoginCredentials>({
       query: (credentials) => ({
         url: 'auth/login',
         method: 'POST',
         body: credentials,
       }),
     }),
+
+    getCurrentUser: builder.query<User, void>({
+      query: () => 'auth/me',
+    }),
   }),
 });
 
-export const { useLoginMutation } = authApi;
+export const {
+  useLoginMutation,
+  useGetCurrentUserQuery,
+} = authApi;
