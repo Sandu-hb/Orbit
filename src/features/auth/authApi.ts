@@ -1,7 +1,7 @@
 
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 
-import type { AuthResponse, LoginCredentials, User } from './authTypes';
+import type { AuthResponse, LoginCredentials, RegisterData, User } from './authTypes';
 
 interface AuthRootState {
   auth: {
@@ -35,6 +35,15 @@ export const authApi = createApi({
       }),
     }),
 
+    // DummyJSON only simulates this: the new user is not saved.
+    register: builder.mutation<User, RegisterData>({
+      query: (data) => ({
+        url: 'users/add',
+        method: 'POST',
+        body: data,
+      }),
+    }),
+
     getCurrentUser: builder.query<User, void>({
       query: () => 'auth/me',
     }),
@@ -43,5 +52,6 @@ export const authApi = createApi({
 
 export const {
   useLoginMutation,
+  useRegisterMutation,
   useGetCurrentUserQuery,
 } = authApi;

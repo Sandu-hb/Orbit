@@ -8,9 +8,14 @@ import { store } from './src/app/store';
 
 import SplashScreen from './src/features/auth/screens/SplashScreen';
 import LoginScreen from './src/features/auth/screens/LoginScreen';
+import RegisterScreen from './src/features/auth/screens/RegisterScreen';
 
 function AppContent() {
   const [showSplash, setShowSplash] = useState(true);
+
+  const [screen, setScreen] = useState<'login' | 'register'>('login');
+  const showLogin = useCallback(() => setScreen('login'), []);
+  const showRegister = useCallback(() => setScreen('register'), []);
 
   const handleSplashFinish = useCallback(() => {
     setShowSplash(false);
@@ -20,7 +25,11 @@ function AppContent() {
     return <SplashScreen onFinish={handleSplashFinish} />;
   }
 
-  return <LoginScreen />;
+  if (screen === 'register') {
+    return <RegisterScreen onLogin={showLogin} />;
+  }
+
+  return <LoginScreen onRegister={showRegister} />;
 }
 
 export default function App() {
