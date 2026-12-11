@@ -1,42 +1,35 @@
+import React, { useCallback, useState } from 'react';
 
+import { NavigationBar } from 'expo-navigation-bar';
 import { Provider } from 'react-redux';
-import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { View, Text, StyleSheet } from 'react-native';
 
 import { store } from './src/app/store';
+
+import SplashScreen from './src/features/auth/screens/SplashScreen';
+import LoginScreen from './src/features/auth/screens/LoginScreen';
+
+function AppContent() {
+  const [showSplash, setShowSplash] = useState(true);
+
+  const handleSplashFinish = useCallback(() => {
+    setShowSplash(false);
+  }, []);
+
+  if (showSplash) {
+    return <SplashScreen onFinish={handleSplashFinish} />;
+  }
+
+  return <LoginScreen />;
+}
 
 export default function App() {
   return (
     <Provider store={store}>
       <SafeAreaProvider>
-        <StatusBar style="light" />
-        <View style={styles.container}>
-          <Text style={styles.title}>ORBIT</Text>
-          <Text style={styles.subtitle}>
-            Explore Beyond Earth.
-          </Text>
-        </View>
+        <NavigationBar style="light" />
+        <AppContent />
       </SafeAreaProvider>
     </Provider>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#080D1B',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  title: {
-    color: '#FFFFFF',
-    fontSize: 32,
-    fontWeight: 'bold',
-  },
-  subtitle: {
-    color: '#929BB4',
-    fontSize: 14,
-    marginTop: 8,
-  },
-});
