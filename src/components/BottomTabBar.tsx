@@ -6,7 +6,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { MainTabParamList } from '../navigation/types';
-import { colors, fontSize, iconSize } from '../theme';
+import { colors, fontSize, iconSize, spacing } from '../theme';
 import type { IconName } from '../types/icons';
 
 const TAB_ICONS: Record<keyof MainTabParamList, IconName> = {
@@ -15,12 +15,24 @@ const TAB_ICONS: Record<keyof MainTabParamList, IconName> = {
   Profile: 'user',
 };
 
+const BAR_HEIGHT = 64;
+const BAR_BOTTOM_GAP = 12;
+
+/**
+ * Height of the screen area the floating bar covers, plus a small gap.
+ * Tab screens end their lists here, so nothing scrolls behind the bar.
+ */
+export function useTabBarSpace() {
+  const insets = useSafeAreaInsets();
+  return insets.bottom + BAR_BOTTOM_GAP + BAR_HEIGHT + spacing.sm;
+}
+
 /** Floating tab bar that sits above the content. */
 export default function BottomTabBar({ state, navigation }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
 
   return (
-    <View style={[styles.bar, { bottom: insets.bottom + 12 }]}>
+    <View style={[styles.bar, { bottom: insets.bottom + BAR_BOTTOM_GAP }]}>
       {state.routes.map((route, index) => {
         const selected = state.index === index;
         const name = route.name as keyof MainTabParamList;
@@ -68,7 +80,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: '3.5%',
     right: '3.5%',
-    height: 64,
+    height: BAR_HEIGHT,
     flexDirection: 'row',
     alignItems: 'center',
     padding: 5,

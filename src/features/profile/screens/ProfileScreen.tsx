@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import AppBackground from '../../../components/AppBackground';
+import { useTabBarSpace } from '../../../components/BottomTabBar';
 import { secureStorage } from '../../../services/secureStorage';
 import { clearCredentials } from '../../auth/authSlice';
 import { selectFavourites } from '../../favourites/favouritesSlice';
@@ -25,6 +26,7 @@ function showComingSoon(title: string) {
 
 export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
+  const tabBarSpace = useTabBarSpace();
   const dispatch = useAppDispatch();
   const user = useAppSelector((state) => state.auth.user);
   const favourites = useAppSelector(selectFavourites);
@@ -62,9 +64,11 @@ export default function ProfileScreen() {
   return (
     <AppBackground>
       <ScrollView
+        // The page ends above the floating tab bar, so nothing scrolls behind it.
+        style={{ marginBottom: tabBarSpace }}
         contentContainerStyle={[
           styles.content,
-          { paddingTop: insets.top + 10, paddingBottom: insets.bottom + 110 },
+          { paddingTop: insets.top + 10, paddingBottom: 16 },
         ]}
         showsVerticalScrollIndicator={false}
       >

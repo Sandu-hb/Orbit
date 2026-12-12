@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import AppBackground from '../../../components/AppBackground';
+import { useTabBarSpace } from '../../../components/BottomTabBar';
 import StateMessage from '../../../components/StateMessage';
 import type { TabScreenProps } from '../../../navigation/types';
 import { colors, fontSize, spacing } from '../../../theme';
@@ -15,6 +16,7 @@ import { removeFavourite, selectFavourites } from '../favouritesSlice';
 
 export default function FavouritesScreen({ navigation }: TabScreenProps<'Favourites'>) {
   const insets = useSafeAreaInsets();
+  const tabBarSpace = useTabBarSpace();
   const dispatch = useAppDispatch();
   const favourites = useAppSelector(selectFavourites);
 
@@ -71,9 +73,11 @@ export default function FavouritesScreen({ navigation }: TabScreenProps<'Favouri
           </View>
         }
         ItemSeparatorComponent={Separator}
+        // The list ends above the floating tab bar, so cards never scroll behind it.
+        style={{ marginBottom: tabBarSpace }}
         contentContainerStyle={[
           styles.content,
-          { paddingTop: insets.top + spacing.xl, paddingBottom: insets.bottom + 110 },
+          { paddingTop: insets.top + spacing.xl, paddingBottom: spacing.lg },
         ]}
         showsVerticalScrollIndicator={false}
       />

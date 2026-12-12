@@ -1,14 +1,27 @@
-import { useCallback, useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, Image, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import {
+  ActivityIndicator,
+  FlatList,
+  Image,
+  Pressable,
+  RefreshControl,
+  StyleSheet,
+  Text,
+  View,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+} from 'react-native';
 
+import Feather from '@expo/vector-icons/Feather';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import AppBackground from '../../../components/AppBackground';
+import { useTabBarSpace } from '../../../components/BottomTabBar';
 import StateMessage from '../../../components/StateMessage';
 import type { TabScreenProps } from '../../../navigation/types';
-import { colors, fontSize, spacing, touchTarget } from '../../../theme';
+import { colors, fontSize, iconSize, radius, spacing, touchTarget } from '../../../theme';
 import { useGetArticlesInfiniteQuery } from '../../articles/articlesApi';
 import type { Article } from '../../articles/articleTypes';
 import { uniqueById } from '../../articles/articleUtils';
@@ -23,8 +36,15 @@ import FeaturedCarousel, {
 /** The newest articles go in the carousel. The rest go in the list below it. */
 const FEATURED_COUNT = 4;
 
+/** Cards shown under "Latest Discoveries" before the user starts scrolling. */
+const PREVIEW_COUNT = 2;
+
+/** How far down (in points) counts as having scrolled away from the top. */
+const SCROLLED_DOWN_OFFSET = 50;
+
 export default function HomeScreen({ navigation }: TabScreenProps<'Home'>) {
   const insets = useSafeAreaInsets();
+  const tabBarSpace = useTabBarSpace();
   const dispatch = useAppDispatch();
   const user = useAppSelector((state) => state.auth.user);
   const favourites = useAppSelector(selectFavourites);
@@ -50,6 +70,36 @@ export default function HomeScreen({ navigation }: TabScreenProps<'Home'>) {
   const featured = articles.slice(0, FEATURED_COUNT);
   const latest = useMemo(() => articles.slice(FEATURED_COUNT), [articles]);
 
+  // Only the first few cards show until the user scrolls, with a "Scroll" badge
+  // below them instead of a card cut in half by the tab bar.
+  const [isExpanded, setIsExpanded] = useState(false);
+  const visibleLatest = useMemo(
+    () => (isExpanded ? latest : latest.slice(0, PREVIEW_COUNT)),
+    [isExpanded, latest]
+  );
+  const showScrollBadge = !isExpanded && latest.length > PREVIEW_COUNT;
+  const expand = () => setIsExpanded(true);
+
+  // Back at the top, fold the list again so the badge shows. It only folds after
+  // the user has scrolled down a little, not on the first move of a new scroll.
+  const hasScrolledDown = useRef(false);
+  const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const offsetY = event.nativeEvent.contentOffset.y;
+
+    // Scrolling down shows the rest of the list. Pulling down to refresh does not.
+    if (!isExpanded) {
+      if (offsetY > 0) expand();
+      return;
+    }
+
+    if (offsetY > SCROLLED_DOWN_OFFSET) {
+      hasScrolledDown.current = true;
+    } else if (offsetY <= 0 && hasScrolledDown.current) {
+      hasScrolledDown.current = false;
+      setIsExpanded(false);
+    }
+  };
+
   const favouriteIds = useMemo(() => new Set(favourites.map((item) => item.id)), [favourites]);
 
   const openArticle = useCallback(
@@ -74,7 +124,8 @@ export default function HomeScreen({ navigation }: TabScreenProps<'Home'>) {
 
   // Called when the user scrolls near the end of the list.
   const loadMore = () => {
-    if (hasNextPage && !isFetchingNextPage && !isFetchNextPageError) {
+    // While only the preview shows, the next page is not needed yet.
+    if (isExpanded && hasNextPage && !isFetchingNextPage && !isFetchNextPageError) {
       fetchNextPage();
     }
   };
@@ -164,6 +215,22 @@ export default function HomeScreen({ navigation }: TabScreenProps<'Home'>) {
   };
 
   const renderFooter = () => {
+    if (showScrollBadge) {
+      return (
+        <Pressable
+          onPress={expand}
+          style={styles.badgeArea}
+          accessibilityRole="button"
+          accessibilityLabel="Show more articles"
+        >
+          <View style={styles.badge}>
+            <Feather name="chevrons-down" size={iconSize.small} color={colors.accentCyan} />
+            <Text style={styles.badgeText}>Scroll</Text>
+          </View>
+        </Pressable>
+      );
+    }
+
     if (isFetchingNextPage) {
       return (
         <View style={styles.footer} accessibilityLiveRegion="polite">
@@ -192,12 +259,14 @@ export default function HomeScreen({ navigation }: TabScreenProps<'Home'>) {
   return (
     <AppBackground>
       <FlatList
-        data={latest}
+        data={visibleLatest}
         keyExtractor={(article) => String(article.id)}
         renderItem={renderItem}
         ListHeaderComponent={header}
         ListEmptyComponent={renderEmpty}
         ListFooterComponent={renderFooter}
+        onScroll={handleScroll}
+        scrollEventThrottle={16}
         onEndReached={loadMore}
         onEndReachedThreshold={0.5}
         refreshControl={
@@ -210,7 +279,9 @@ export default function HomeScreen({ navigation }: TabScreenProps<'Home'>) {
             progressViewOffset={insets.top}
           />
         }
-        contentContainerStyle={{ paddingTop: insets.top + 36, paddingBottom: insets.bottom + 110 }}
+        // The list ends above the floating tab bar, so cards never scroll behind it.
+        style={{ marginBottom: tabBarSpace }}
+        contentContainerStyle={{ paddingTop: insets.top + spacing.md, paddingBottom: spacing.lg }}
         ItemSeparatorComponent={Separator}
         showsVerticalScrollIndicator={false}
       />
@@ -263,7 +334,7 @@ const styles = StyleSheet.create({
     fontSize: fontSize.body,
     lineHeight: 21,
     marginLeft: spacing.xs,
-    marginTop: spacing.md,
+    marginTop: spacing.xs,
   },
 
   accent: {
@@ -299,6 +370,32 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
     paddingVertical: spacing.lg,
     textAlign: 'center',
+  },
+
+  // The tap area stays 48 tall, but the badge sits at its top, close to the last card.
+  badgeArea: {
+    minHeight: touchTarget,
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+    paddingTop: spacing.md,
+  },
+
+  badge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: colors.borderLeft,
+    backgroundColor: colors.glassBackground,
+  },
+
+  badgeText: {
+    color: colors.textPrimary,
+    fontSize: fontSize.caption,
+    fontWeight: '600',
   },
 
   footerText: {
