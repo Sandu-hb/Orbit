@@ -7,12 +7,13 @@ import { Provider } from 'react-redux';
 import { articlesApi } from '../src/features/articles/articlesApi';
 import type { Article } from '../src/features/articles/articleTypes';
 import { authApi } from '../src/features/auth/authApi';
+import { authListener } from '../src/features/auth/authListener';
 import authReducer from '../src/features/auth/authSlice';
 import favouritesReducer from '../src/features/favourites/favouritesSlice';
 
 /**
- * The app's store without its start-up side effects
- * (no app-state listeners and no saving to the phone).
+ * The app's store without its start-up side effects: no app-state listeners and no saving
+ * favourites. The token listener is kept, so tests can check it through a mocked secureStorage.
  */
 export function createTestStore(favourites: Article[] = []) {
   return configureStore({
@@ -23,7 +24,9 @@ export function createTestStore(favourites: Article[] = []) {
       [articlesApi.reducerPath]: articlesApi.reducer,
     },
     middleware: (getDefaultMiddleware) =>
-      getDefaultMiddleware().concat(authApi.middleware, articlesApi.middleware),
+      getDefaultMiddleware()
+        .prepend(authListener.middleware)
+        .concat(authApi.middleware, articlesApi.middleware),
     preloadedState: { favourites: { items: favourites } },
   });
 }

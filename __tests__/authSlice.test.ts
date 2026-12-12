@@ -10,7 +10,10 @@ const user = {
 
 describe('authSlice', () => {
   it('signs the user in', () => {
-    const state = reducer(undefined, setCredentials({ user, accessToken: 'token-123' }));
+    const state = reducer(
+      undefined,
+      setCredentials({ user, accessToken: 'token-123', remember: true })
+    );
 
     expect(state.isAuthenticated).toBe(true);
     expect(state.user?.firstName).toBe('Emily');
@@ -18,7 +21,10 @@ describe('authSlice', () => {
   });
 
   it('clears the whole session on logout', () => {
-    const signedIn = reducer(undefined, setCredentials({ user, accessToken: 'token-123' }));
+    const signedIn = reducer(
+      undefined,
+      setCredentials({ user, accessToken: 'token-123', remember: true })
+    );
     const state = reducer(signedIn, clearCredentials());
 
     expect(state).toEqual({ user: null, accessToken: null, isAuthenticated: false });

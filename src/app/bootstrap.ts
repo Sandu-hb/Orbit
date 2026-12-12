@@ -23,7 +23,8 @@ async function restoreSession(dispatch: AppDispatch) {
   );
 
   if (result.data) {
-    dispatch(setCredentials({ user: result.data, accessToken: token }));
+    // The token was saved by "Remember me", so it stays saved.
+    dispatch(setCredentials({ user: result.data, accessToken: token, remember: true }));
     return;
   }
 

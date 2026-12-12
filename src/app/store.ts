@@ -3,6 +3,7 @@ import { configureStore } from '@reduxjs/toolkit';
 import { setupAppListeners } from './appListeners';
 import { articlesApi } from '../features/articles/articlesApi';
 import { authApi } from '../features/auth/authApi';
+import { authListener } from '../features/auth/authListener';
 import authReducer from '../features/auth/authSlice';
 import favouritesReducer from '../features/favourites/favouritesSlice';
 import { favouritesListener } from '../features/favourites/favouritesListener';
@@ -18,8 +19,8 @@ export const store = configureStore({
 
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware()
-      // Runs first, so saving favourites happens outside the reducers.
-      .prepend(favouritesListener.middleware)
+      // Listeners run first. They save the token and favourites, so reducers stay pure.
+      .prepend(authListener.middleware, favouritesListener.middleware)
       .concat(authApi.middleware, articlesApi.middleware),
 });
 

@@ -5,7 +5,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import AppBackground from '../../../components/AppBackground';
 import { useTabBarSpace } from '../../../components/BottomTabBar';
-import { secureStorage } from '../../../services/secureStorage';
 import { colors } from '../../../theme';
 import { clearCredentials } from '../../auth/authSlice';
 import { selectFavourites } from '../../favourites/favouritesSlice';
@@ -49,15 +48,8 @@ export default function ProfileScreen() {
       {
         text: 'Logout',
         style: 'destructive',
-        onPress: async () => {
-          try {
-            await secureStorage.deleteToken();
-          } catch (error) {
-            // SecureStore is unavailable on web. Logging out should still work.
-            console.warn('Could not delete the saved token', error);
-          }
-          dispatch(clearCredentials());
-        },
+        // authListener deletes the saved token.
+        onPress: () => dispatch(clearCredentials()),
       },
     ]);
   };

@@ -88,7 +88,7 @@ src/
   theme/                     Design tokens: colours, spacing, radius, font sizes
   services/                  Storage: secureStorage (token), favouritesStorage
   features/
-    auth/                    authApi, authSlice, validation, Login/Register screens
+    auth/                    authApi, authSlice, token listener, validation, Login/Register screens
     articles/                articlesApi, types, utils, ArticleCard, Details screen
     home/                    Home screen and featured carousel
     favourites/              favouritesSlice, save listener, Favourites screen
@@ -98,7 +98,7 @@ test-utils/                  Test helper: render a screen with a Redux store
 jest.setup.tsx               Mocks and setup shared by all tests
 ```
 
-Each feature folder holds its own API calls, state and screens. Screens don't call `fetch` or storage directly: API calls live in RTK Query `*Api.ts` files, state in slices, and storage in `services/`.
+Each feature folder holds its own API calls, state and screens. Screens don't call `fetch` or storage directly. API calls live in RTK Query `*Api.ts` files and state lives in slices. Storage code is in `services/`, and only listener middleware and start-up code (`bootstrap.ts`) use it.
 
 ### Navigation
 
@@ -123,10 +123,15 @@ All route params are typed in [navigation/types.ts](src/navigation/types.ts). Th
 |---|---|---|
 | Articles (list and details) | RTK Query `articlesApi` cache | No (fetched again) |
 | Login / register / current user | RTK Query `authApi` | — |
-| Signed-in user and token | `authSlice` | Token in SecureStore |
+| Signed-in user and token | `authSlice` | Token in SecureStore, via listener middleware |
 | Favourites | `favouritesSlice` | AsyncStorage, via listener middleware |
 
-**Why Redux Toolkit with RTK Query:** most of the async work is loading data from APIs. RTK Query handles loading and error flags, caching, retries and paging for us, including the infinite query used for the twist. With thunks, I would have written that logic by hand for every request. The few things that aren't API calls (favourites, the session) are small slices. Saving favourites is a side effect, so it runs in a listener middleware ([favouritesListener.ts](src/features/favourites/favouritesListener.ts)), which keeps the reducers pure and easy to test.
+**Why Redux Toolkit with RTK Query:** most of the async work is loading data from APIs. RTK Query handles loading and error flags, caching, retries and paging for us, including the infinite query used for the twist. With thunks, I would have written that logic by hand for every request. The few things that aren't API calls (favourites, the session) are small slices. Saving to the phone is a side effect, so it runs in listener middleware, which keeps the reducers pure and easy to test:
+
+- [authListener.ts](src/features/auth/authListener.ts) saves the token when someone signs in with "Remember me" and deletes it on logout.
+- [favouritesListener.ts](src/features/favourites/favouritesListener.ts) saves the favourites whenever they change.
+
+Screens only dispatch actions such as `setCredentials` and `clearCredentials`. They never touch storage.
 
 ## Testing
 
@@ -142,6 +147,7 @@ npm test
 | [authValidation.test.ts](__tests__/authValidation.test.ts) | Login and registration rules and their error messages |
 | [articleUtils.test.ts](__tests__/articleUtils.test.ts) | Removing duplicate articles between pages, and the "time ago" labels |
 | [authSlice.test.ts](__tests__/authSlice.test.ts) | Signing in, and logout clearing the whole session |
+| [authListener.test.ts](__tests__/authListener.test.ts) | The token is saved only with "Remember me", and deleted on logout |
 
 **Component tests** (bonus, [React Native Testing Library](https://oss.callstack.com/react-native-testing-library/)). They render real components and use them like a person would: they find buttons by their role and accessible name, tap them and type into fields.
 

@@ -8,7 +8,6 @@ import { useForm } from 'react-hook-form';
 import { useAppDispatch } from '../../../app/hooks';
 import GradientButton from '../../../components/GradientButton';
 import type { LoginScreenProps } from '../../../navigation/types';
-import { secureStorage } from '../../../services/secureStorage';
 import { colors, fontSize, touchTarget } from '../../../theme';
 import { useLoginMutation } from '../authApi';
 import { setCredentials } from '../authSlice';
@@ -41,22 +40,13 @@ export default function LoginScreen({ navigation }: LoginScreenProps) {
 
     const { accessToken, id, username, email, firstName, lastName, image } = result.data;
 
-    try {
-      if (rememberMe) {
-        await secureStorage.saveToken(accessToken);
-      } else {
-        await secureStorage.deleteToken();
-      }
-    } catch (storageError) {
-      // SecureStore is unavailable on web. Signing in should still work.
-      console.warn('Could not update the saved token', storageError);
-    }
-
     // Changing the auth state swaps the login flow for the Home screen.
+    // authListener saves the token when "Remember me" is on.
     dispatch(
       setCredentials({
         accessToken,
         user: { id, username, email, firstName, lastName, image },
+        remember: rememberMe,
       })
     );
   });
