@@ -4,13 +4,16 @@ import { NavigationBar } from 'expo-navigation-bar';
 import { Provider } from 'react-redux';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { useAppSelector } from './src/app/hooks';
 import { store } from './src/app/store';
+import MainTabs from './src/navigation/MainTabs';
 
 import SplashScreen from './src/features/auth/screens/SplashScreen';
 import LoginScreen from './src/features/auth/screens/LoginScreen';
 import RegisterScreen from './src/features/auth/screens/RegisterScreen';
 
 function AppContent() {
+  const isAuthenticated = useAppSelector((state) => state.auth.isAuthenticated);
   const [showSplash, setShowSplash] = useState(true);
 
   const [screen, setScreen] = useState<'login' | 'register'>('login');
@@ -23,6 +26,10 @@ function AppContent() {
 
   if (showSplash) {
     return <SplashScreen onFinish={handleSplashFinish} />;
+  }
+
+  if (isAuthenticated) {
+    return <MainTabs />;
   }
 
   if (screen === 'register') {

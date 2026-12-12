@@ -29,6 +29,7 @@
         "expo-navigation-bar",
         {
           "enforceContrast": false,
+          "hidden": true,
           "style": "light"
         }
       ]
