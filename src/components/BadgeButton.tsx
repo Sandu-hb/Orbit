@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import Feather from '@expo/vector-icons/Feather';
 
@@ -11,15 +11,17 @@ interface BadgeButtonProps {
   onPress: () => void;
   accessibilityLabel?: string;
   expanded?: boolean;
+  /** Extra style for the tap area, for example a smaller gap above the badge. */
+  style?: StyleProp<ViewStyle>;
 }
 
 /** Small pill badge under a list, such as "Scroll" or "Show more". */
-export default function BadgeButton({ label, icon, onPress, accessibilityLabel, expanded }: BadgeButtonProps) {
+export default function BadgeButton({ label, icon, onPress, accessibilityLabel, expanded, style }: BadgeButtonProps) {
   return (
     <Pressable
       onPress={onPress}
       // The tap area stays 48 tall, but the badge sits at its top, close to the list.
-      style={({ pressed }) => [styles.area, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.area, style, pressed && styles.pressed]}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={expanded === undefined ? undefined : { expanded }}

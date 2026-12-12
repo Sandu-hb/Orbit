@@ -222,6 +222,7 @@ export default function HomeScreen({ navigation }: TabScreenProps<'Home'>) {
           icon="chevrons-down"
           onPress={expand}
           accessibilityLabel="Show more articles"
+          style={styles.scrollBadge}
         />
       );
     }
@@ -376,5 +377,10 @@ const styles = StyleSheet.create({
     color: colors.accentCyan,
     fontSize: fontSize.body,
     fontWeight: '600',
+  },
+
+  // Sits the "Scroll" badge closer to the last card than the default badge gap.
+  scrollBadge: {
+    paddingTop: 6,
   },
 });
