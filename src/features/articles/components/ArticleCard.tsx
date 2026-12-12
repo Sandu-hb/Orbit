@@ -2,6 +2,7 @@ import { memo } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import Feather from '@expo/vector-icons/Feather';
+import { LinearGradient } from 'expo-linear-gradient';
 
 import { colors, fontSize, iconSize, radius, spacing, touchTarget } from '../../../theme';
 import type { Article } from '../articleTypes';
@@ -62,13 +63,21 @@ function ArticleCard({ article, isFavourite, onOpen, onToggleFavourite }: Articl
         accessibilityState={{ selected: isFavourite }}
         accessibilityLabel={isFavourite ? 'Remove from favourites' : 'Add to favourites'}
       >
-        <View style={[styles.heartCircle, isFavourite && styles.heartCircleActive]}>
-          <Feather
-            name="heart"
-            size={iconSize.medium - 2}
-            color={isFavourite ? colors.danger : colors.textPrimary}
-          />
-        </View>
+        {isFavourite ? (
+          // Feather has no filled heart, so a saved article gets a dark blue circle behind it.
+          <LinearGradient
+            colors={colors.activeGradient}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.heartCircle}
+          >
+            <Feather name="heart" size={iconSize.medium - 2} color={colors.textPrimary} />
+          </LinearGradient>
+        ) : (
+          <View style={styles.heartCircle}>
+            <Feather name="heart" size={iconSize.medium - 2} color={colors.textPrimary} />
+          </View>
+        )}
       </Pressable>
     </Pressable>
   );
@@ -176,10 +185,5 @@ const styles = StyleSheet.create({
     borderRadius: 17,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-
-  // Feather has no filled heart, so a saved article gets a tinted circle.
-  heartCircleActive: {
-    backgroundColor: 'rgba(255, 77, 125, 0.18)',
   },
 });

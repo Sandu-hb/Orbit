@@ -1,5 +1,6 @@
 import { configureStore } from '@reduxjs/toolkit';
 
+import { setupAppListeners } from './appListeners';
 import { articlesApi } from '../features/articles/articlesApi';
 import { authApi } from '../features/auth/authApi';
 import authReducer from '../features/auth/authSlice';
@@ -21,6 +22,8 @@ export const store = configureStore({
       .prepend(favouritesListener.middleware)
       .concat(authApi.middleware, articlesApi.middleware),
 });
+
+setupAppListeners(store.dispatch);
 
 export type RootState = ReturnType<typeof store.getState>;
 

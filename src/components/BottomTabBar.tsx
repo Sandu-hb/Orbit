@@ -48,7 +48,7 @@ export default function BottomTabBar({ state, navigation }: BottomTabBarProps) {
           >
             {selected && (
               <LinearGradient
-                colors={['#06156A', '#2A0B9E', '#460BCA']}
+                colors={colors.activeGradient}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={styles.activeBackground}

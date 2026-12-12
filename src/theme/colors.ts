@@ -33,4 +33,7 @@ export const colors = {
 
   /** The neon line under headings. */
   accentGradient: ['#1EEDF3', '#8647F5'] as const,
+
+  /** Dark blue fill for selected items: the active tab and a saved article's heart. */
+  activeGradient: ['#06156A', '#2A0B9E', '#460BCA'] as const,
 };

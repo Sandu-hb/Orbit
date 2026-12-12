@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, Image, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -96,10 +96,26 @@ export default function HomeScreen({ navigation }: TabScreenProps<'Home'>) {
   const header = (
     <View>
       <View style={styles.section}>
-        <Text style={styles.greeting}>{greeting()}</Text>
-        <Text style={styles.name} numberOfLines={1} adjustsFontSizeToFit>
-          {user?.firstName || 'Explorer'}
-        </Text>
+        <View style={styles.topRow}>
+          <View style={styles.greetingText}>
+            <Text style={styles.greeting}>{greeting()}</Text>
+            <Text style={styles.name} numberOfLines={1} adjustsFontSizeToFit>
+              {user?.firstName || 'Explorer'}
+            </Text>
+          </View>
+
+          <Pressable
+            onPress={() => navigation.navigate('Profile')}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel="Open profile"
+          >
+            <Image
+              source={require('../../../../assets/images/profile-astronaut.png')}
+              style={styles.avatar}
+            />
+          </Pressable>
+        </View>
         <Text style={styles.intro}>Explore the latest discoveries{'\n'}in space and science.</Text>
         <LinearGradient
           colors={colors.accentGradient}
@@ -209,6 +225,23 @@ function Separator() {
 const styles = StyleSheet.create({
   section: {
     paddingHorizontal: CAROUSEL_SIDE,
+  },
+
+  topRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+
+  greetingText: {
+    flex: 1,
+  },
+
+  avatar: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    boxShadow: '0px 0px 14px rgba(91, 140, 255, 0.6)',
   },
 
   greeting: {

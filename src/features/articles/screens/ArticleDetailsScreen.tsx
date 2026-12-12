@@ -154,7 +154,15 @@ function RoundButton({ icon, label, onPress, active = false }: RoundButtonProps)
       accessibilityState={{ selected: active }}
       style={({ pressed }) => [styles.roundButton, active && styles.roundButtonActive, pressed && styles.pressed]}
     >
-      <Feather name={icon} size={iconSize.medium} color={active ? colors.danger : colors.textPrimary} />
+      {active && (
+        <LinearGradient
+          colors={colors.activeGradient}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.roundButtonFill}
+        />
+      )}
+      <Feather name={icon} size={iconSize.medium} color={colors.textPrimary} />
     </Pressable>
   );
 }
@@ -185,8 +193,16 @@ const styles = StyleSheet.create({
   },
 
   roundButtonActive: {
-    borderColor: colors.danger,
-    backgroundColor: 'rgba(60, 10, 40, 0.85)',
+    overflow: 'hidden',
+    borderColor: '#5B63FF',
+  },
+
+  roundButtonFill: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
   },
 
   pressed: {

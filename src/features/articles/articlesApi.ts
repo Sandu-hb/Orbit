@@ -15,6 +15,11 @@ export const articlesApi = createApi({
     baseUrl: 'https://api.spaceflightnewsapi.net/v4/',
   }),
 
+  // Load fresh articles when the app returns from the background or the
+  // internet reconnects (see app/appListeners.ts).
+  refetchOnFocus: true,
+  refetchOnReconnect: true,
+
   endpoints: (builder) => ({
     // Infinite scrolling article query
     getArticles: builder.infiniteQuery<

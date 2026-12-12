@@ -60,13 +60,15 @@ export default function FavouritesScreen({ navigation }: TabScreenProps<'Favouri
           </View>
         }
         ListEmptyComponent={
-          <StateMessage
-            icon="heart"
-            title="No favourites yet"
-            message="Tap the heart on any article to save it here."
-            actionLabel="Browse articles"
-            onAction={() => navigation.navigate('Home')}
-          />
+          <View style={styles.emptyBox}>
+            <StateMessage
+              icon="heart"
+              title="No favourites yet"
+              message="Tap the heart on any article to save it here."
+              actionLabel="Browse articles"
+              onAction={() => navigation.navigate('Home')}
+            />
+          </View>
         }
         ItemSeparatorComponent={Separator}
         contentContainerStyle={[
@@ -114,5 +116,17 @@ const styles = StyleSheet.create({
 
   separator: {
     height: 10,
+  },
+
+  // Same glass look and blue-to-purple border as the article cards.
+  emptyBox: {
+    marginTop: spacing.sm,
+    borderRadius: 28,
+    borderWidth: 1,
+    borderLeftColor: colors.borderLeft,
+    borderTopColor: colors.borderMiddle,
+    borderBottomColor: colors.borderMiddle,
+    borderRightColor: colors.borderRight,
+    backgroundColor: colors.glassBackground,
   },
 });
