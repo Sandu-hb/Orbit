@@ -93,7 +93,9 @@ src/
     home/                    Home screen and featured carousel
     favourites/              favouritesSlice, save listener, Favourites screen
     profile/                 Profile screen and its components
-__tests__/                   Jest tests
+__tests__/                   Jest unit tests and component tests
+test-utils/                  Test helper: render a screen with a Redux store
+jest.setup.tsx               Mocks and setup shared by all tests
 ```
 
 Each feature folder holds its own API calls, state and screens. Screens don't call `fetch` or storage directly: API calls live in RTK Query `*Api.ts` files, state in slices, and storage in `services/`.
@@ -132,12 +134,31 @@ All route params are typed in [navigation/types.ts](src/navigation/types.ts). Th
 npm test
 ```
 
+**Unit tests** (Jest):
+
 | Test file | What it checks |
 |---|---|
 | [favouritesSlice.test.ts](__tests__/favouritesSlice.test.ts) | Adding, removing, toggling and loading favourites |
 | [authValidation.test.ts](__tests__/authValidation.test.ts) | Login and registration rules and their error messages |
 | [articleUtils.test.ts](__tests__/articleUtils.test.ts) | Removing duplicate articles between pages, and the "time ago" labels |
 | [authSlice.test.ts](__tests__/authSlice.test.ts) | Signing in, and logout clearing the whole session |
+
+**Component tests** (bonus, [React Native Testing Library](https://oss.callstack.com/react-native-testing-library/)). They render real components and use them like a person would: they find buttons by their role and accessible name, tap them and type into fields.
+
+| Test file | What it checks |
+|---|---|
+| [LoginScreen.test.tsx](__tests__/LoginScreen.test.tsx) | Empty fields show errors without calling the server. A good login stores the user and saves the token through `secureStorage`. A rejected login shows the server's message. "Register" opens Register. |
+| [FavouritesScreen.test.tsx](__tests__/FavouritesScreen.test.tsx) | The empty state and its "Browse articles" button. Only 4 favourites show until "Show more". Tapping a heart removes the article from the screen and the store. Opening Details passes only the id. |
+| [ArticleCard.test.tsx](__tests__/ArticleCard.test.tsx) | The card shows the title and source and opens by id. The heart saves the article without opening it. |
+| [FavouriteButton.test.tsx](__tests__/FavouriteButton.test.tsx) | The animated heart's accessible name and selected state, and that it follows changes made elsewhere |
+| [StateMessage.test.tsx](__tests__/StateMessage.test.tsx) | The error state and its retry button, the empty state with no button, and the loading message read by screen readers |
+
+How the component tests are set up:
+
+- [test-utils/renderWithStore.tsx](test-utils/renderWithStore.tsx) renders a screen with a real Redux store, without the app's start-up listeners or storage.
+- `fetch` and `secureStorage` are mocked in the Login test, so it needs no network and no device.
+- [jest.setup.tsx](jest.setup.tsx) runs Reanimated's test setup, uses the safe-area mock, and replaces Feather icons, because Jest can't load their font.
+- Writing the tests found a real accessibility bug: the loading message wasn't marked `accessible`, so screen readers didn't announce it. It's fixed in [StateMessage.tsx](src/components/StateMessage.tsx).
 
 ## Key decisions
 

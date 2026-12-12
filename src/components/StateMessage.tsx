@@ -33,7 +33,13 @@ export default function StateMessage({ icon, title, message, actionLabel, onActi
 
 export function LoadingState({ message }: { message: string }) {
   return (
-    <View style={styles.container} accessibilityRole="progressbar" accessibilityLabel={message}>
+    // `accessible` makes screen readers read this block as one "loading" item.
+    <View
+      style={styles.container}
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLabel={message}
+    >
       <ActivityIndicator color={colors.textPrimary} size="large" />
       <Text style={styles.message}>{message}</Text>
     </View>
