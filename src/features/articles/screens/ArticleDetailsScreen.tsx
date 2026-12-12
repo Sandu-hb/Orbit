@@ -124,7 +124,7 @@ export default function ArticleDetailsScreen({ route }: DetailsScreenProps) {
             style={styles.accent}
           />
 
-          <Text style={styles.summary}>{article.summary}</Text>
+          <Text style={styles.summary}>{article.summary.trim()}</Text>
 
           <View style={styles.actions}>
             <GradientButton title="Read full article" onPress={openFullArticle} icon="external-link" />
@@ -233,6 +233,8 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
     fontSize: fontSize.body + 1,
     lineHeight: 25,
+    // Justified so both edges of the paragraph line up instead of a ragged right edge.
+    textAlign: 'justify',
   },
 
   actions: {
