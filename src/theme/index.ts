@@ -13,9 +13,6 @@ export const spacing = {
 };
 
 export const radius = {
-  sm: 8,
-  md: 16,
-  lg: 24,
   pill: 999,
 };
 
@@ -48,5 +45,3 @@ export const shadows = {
   authCard: `0px 0px 18px ${colors.glow.authCard}`,
   danger: `0px 0px 14px ${colors.glow.danger}`,
 };
-
-export const theme = { colors, spacing, radius, fontSize, touchTarget, iconSize, shadows };

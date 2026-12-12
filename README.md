@@ -34,7 +34,7 @@ Taken on an Android phone in Expo Go.
 - **Profile:** the user's name and email, stats from their favourites, and logout with confirmation.
 - Feather icons everywhere, theme tokens for colours, spacing and type, and touch targets of at least 48 dp.
 
-## Bonus features
+## other features
 
 ### Animated favourite button (Reanimated)
 
@@ -153,7 +153,7 @@ npm test
 
 | Test file | What it checks |
 |---|---|
-| [LoginScreen.test.tsx](__tests__/LoginScreen.test.tsx) | Empty fields show errors without calling the server. A good login stores the user and saves the token through `secureStorage`. A rejected login shows the server's message. "Register" opens Register. |
+| [LoginScreen.test.tsx](__tests__/LoginScreen.test.tsx) | Empty fields show errors without calling the server. A good login stores the user, and the auth listener saves the token. A rejected login shows the server's message and saves nothing. "Register" opens Register. |
 | [FavouritesScreen.test.tsx](__tests__/FavouritesScreen.test.tsx) | The empty state and its "Browse articles" button. Only 4 favourites show until "Show more". Tapping a heart removes the article from the screen and the store. Opening Details passes only the id. |
 | [ArticleCard.test.tsx](__tests__/ArticleCard.test.tsx) | The card shows the title and source and opens by id. The heart saves the article without opening it. |
 | [FavouriteButton.test.tsx](__tests__/FavouriteButton.test.tsx) | The animated heart's accessible name and selected state, and that it follows changes made elsewhere |
@@ -168,17 +168,15 @@ How the component tests are set up:
 
 ## Key decisions
 
-> TODO (student): rewrite each decision below in your own words before submitting.
-
-1. **RTK Query instead of thunks.** The app mostly reads from two APIs. RTK Query gives loading, error and cached data from one hook, and its infinite query handles paging for the twist, so there is much less code to write and test than with hand-written thunks.
-2. **Feature-based folders.** Everything for one feature (API, slice, screens, components) sits in one folder, so a change to favourites, for example, stays inside `features/favourites`. Shared pieces live in `components/`, `theme/` and `services/`.
-3. **Details receives only an id.** If the whole article were passed in the route, the screen could show stale data and the route params would get large. The screen loads the article itself with `getArticleById`, so it works no matter where it was opened from.
-4. **Token in SecureStore, favourites in AsyncStorage.** The token gives access to the account, so it goes into the phone's Keystore/Keychain through `expo-secure-store`. Favourites aren't secret and can be larger, so AsyncStorage is enough for them.
-5. **Removing duplicates in the list instead of trusting the API.** Offset paging repeats an article whenever a new one is published while the user scrolls, so the list is always filtered by id before it is drawn.
-6. **Expo instead of the React Native CLI.** Expo Go let me test on a real phone without Android Studio, and the Expo modules (SecureStore, LinearGradient) work in it without a native build.
+1. **I used RTK Query instead of thunks.** Almost everything the app does is load data from two APIs. With RTK Query, one hook gives me the data, the loading flag and the error, and it caches the result. With thunks I would have written that by hand for every request.
+2. **Infinite scroll uses RTK Query's infinite query.** I didn't keep a page number in my own state. The infinite query stores the pages and works out the next `offset`, and the `FlatList` asks for the next page when the user is near the end. Because the API pages by offset, a new article can push one into the next page twice, so I remove duplicates by id before showing the list.
+3. **Folders are grouped by feature.** Each feature (auth, articles, home, favourites, profile) has its own folder with its API, slice, screens and components. When I worked on favourites, I only had to change files inside `features/favourites`. Code that several features share is in `components/`, `theme/` and `services/`.
+4. **Screens don't save anything themselves.** Saving the token and the favourites happens in listener middleware. A screen only dispatches an action such as `setCredentials` or `toggleFavourite`. This keeps the screens and reducers simple, and I can test the saving on its own.
+5. **The token goes in SecureStore, favourites in AsyncStorage.** The token gives access to the account, so it is kept in the phone's secure storage (Keystore on Android). Favourites aren't secret, so AsyncStorage is enough.
+6. **Details gets only the article id.** The Details screen loads the article itself with `getArticleById`. It doesn't depend on which screen opened it, and the route params stay small.
+7. **I used Expo.** Expo Go let me test on my own phone without Android Studio, and the modules I needed (SecureStore, LinearGradient, Reanimated) all work in Expo Go.
 
 ## Other notes
 
 - **Different API:** none. The app uses the suggested Spaceflight News API.
-- The Spaceflight News API has no categories or reading times, so cards show the news source and how long ago the article was published.
-- Edit Profile, Change Password, Appearance and Settings on the Profile screen are placeholders.
+

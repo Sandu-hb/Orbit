@@ -3,22 +3,18 @@
  */
 export const colors = {
   background: '#020817',
-  backgroundSecondary: '#07132E',
 
   primary: '#087DFF',
   primaryBlue: '#168EFF',
-  accentPurple: '#A52EFF',
   accentCyan: '#1FD1F9',
   link: '#1FA2FF',
 
-  cardBackground: '#06132D',
   inputBackground: '#091330',
   /** See-through card fill, so the space background shows behind it. */
   glassBackground: 'rgba(10, 16, 60, 0.6)',
   iconBackground: '#0C1C46',
 
   borderBlue: '#277BFF',
-  borderPurple: '#713DDB',
   borderSubtle: '#34429A',
   /** Card borders fade from blue (left) to purple (right). */
   borderLeft: '#2852D8',
@@ -36,7 +32,6 @@ export const colors = {
 
   error: '#FF8093',
   danger: '#FF4D7D',
-  success: '#28D89A',
 
   /** The neon line under headings. */
   accentGradient: ['#1EEDF3', '#8647F5'] as const,
