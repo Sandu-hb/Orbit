@@ -3,7 +3,7 @@ import { Alert, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import Feather from '@expo/vector-icons/Feather';
 import { LinearGradient } from 'expo-linear-gradient';
 
-import { colors, fontSize } from '../../../theme';
+import { colors, fontSize, shadows } from '../../../theme';
 import type { IconName } from '../../../types/icons';
 
 export interface ProfileStat {
@@ -22,13 +22,13 @@ interface ProfileCardProps {
 export default function ProfileCard({ name, email, stats }: ProfileCardProps) {
   return (
     <LinearGradient
-      colors={['#3FA2FF', '#2F5BFF', '#3A2BC8', '#9B4DFF']}
+      colors={colors.profile.borderGradient}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
       style={styles.border}
     >
       <LinearGradient
-        colors={['#06205E', '#020A26', '#030822', '#1E0A66']}
+        colors={colors.profile.fillGradient}
         locations={[0, 0.4, 0.65, 1]}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
@@ -98,7 +98,7 @@ const styles = StyleSheet.create({
   border: {
     borderRadius: 40,
     padding: 1.5,
-    boxShadow: '0px 0px 22px rgba(84, 92, 255, 0.6)',
+    boxShadow: shadows.card,
   },
 
   card: {
@@ -122,7 +122,7 @@ const styles = StyleSheet.create({
   avatar: {
     width: 104,
     height: 104,
-    boxShadow: '0px 0px 14px rgba(91, 140, 255, 0.6)',
+    boxShadow: shadows.avatar,
     borderRadius: 52,
   },
 
@@ -134,8 +134,8 @@ const styles = StyleSheet.create({
     height: 30,
     borderRadius: 15,
     borderWidth: 1.5,
-    borderColor: '#3A7BFF',
-    backgroundColor: '#0A1235',
+    borderColor: colors.profile.editButtonBorder,
+    backgroundColor: colors.profile.editButtonBackground,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -145,7 +145,7 @@ const styles = StyleSheet.create({
   },
 
   caption: {
-    color: '#E6E9F5',
+    color: colors.textSoft,
     fontSize: 15,
     fontWeight: '600',
   },
@@ -174,14 +174,14 @@ const styles = StyleSheet.create({
 
   detailText: {
     flexShrink: 1,
-    color: '#E6E9F5',
+    color: colors.textSoft,
     fontSize: 13,
   },
 
   divider: {
     height: 1,
     marginTop: 14,
-    backgroundColor: 'rgba(80, 100, 200, 0.3)',
+    backgroundColor: colors.divider,
   },
 
   statsRow: {
@@ -198,7 +198,7 @@ const styles = StyleSheet.create({
 
   statSeparator: {
     borderLeftWidth: 1,
-    borderLeftColor: 'rgba(80, 100, 200, 0.3)',
+    borderLeftColor: colors.divider,
   },
 
   statValueRow: {
@@ -214,7 +214,7 @@ const styles = StyleSheet.create({
   },
 
   statLabel: {
-    color: '#E6E9F5',
+    color: colors.textSoft,
     fontSize: 12,
   },
 });

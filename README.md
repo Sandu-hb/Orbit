@@ -13,9 +13,15 @@ IN3210 Mobile Applications Development, Assignment 2.
 
 ## Screenshots
 
-| Login | Home | Details | Favourites | Infinite scroll |
-|---|---|---|---|---|
-| ![Login](docs/screenshots/login.png) | ![Home](docs/screenshots/home.png) | ![Details](docs/screenshots/details.png) | ![Favourites](docs/screenshots/favourites.png) | ![Loading more](docs/screenshots/infinite-scroll.png) |
+Taken on an Android phone in Expo Go.
+
+| Splash | Login | Register | Home |
+|---|---|---|---|
+| ![Splash screen](docs/screenshots/splash.jpg) | ![Login screen](docs/screenshots/login.jpg) | ![Register screen](docs/screenshots/register.jpg) | ![Home screen](docs/screenshots/home.jpg) |
+
+| Details | Favourites | Profile |
+|---|---|---|
+| ![Details screen](docs/screenshots/details.jpg) | ![Favourites screen](docs/screenshots/favourites.jpg) | ![Profile screen](docs/screenshots/profile.jpg) |
 
 ## Features
 

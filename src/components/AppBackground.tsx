@@ -24,7 +24,7 @@ export default function AppBackground({ children, imageTop = 0 }: AppBackgroundP
       {imageTop > 0 && (
         // Blends the picture's top edge into the dark colour above it.
         <LinearGradient
-          colors={[colors.background, 'rgba(2, 8, 23, 0.6)', 'rgba(2, 8, 23, 0)']}
+          colors={[colors.background, colors.overlay.backgroundFade, colors.overlay.backgroundClear]}
           locations={[0, 0.4, 1]}
           style={[styles.fade, { top: imageTop }]}
         />

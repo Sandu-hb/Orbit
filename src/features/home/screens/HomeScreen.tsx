@@ -21,7 +21,7 @@ import BadgeButton from '../../../components/BadgeButton';
 import { useTabBarSpace } from '../../../components/BottomTabBar';
 import StateMessage from '../../../components/StateMessage';
 import type { TabScreenProps } from '../../../navigation/types';
-import { colors, fontSize, spacing, touchTarget } from '../../../theme';
+import { colors, fontSize, shadows, spacing, touchTarget } from '../../../theme';
 import { useGetArticlesInfiniteQuery } from '../../articles/articlesApi';
 import type { Article } from '../../articles/articleTypes';
 import { uniqueById } from '../../articles/articleUtils';
@@ -307,7 +307,7 @@ const styles = StyleSheet.create({
     width: 72,
     height: 72,
     borderRadius: 36,
-    boxShadow: '0px 0px 14px rgba(91, 140, 255, 0.6)',
+    boxShadow: shadows.avatar,
   },
 
   greeting: {

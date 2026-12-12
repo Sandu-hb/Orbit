@@ -135,8 +135,8 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: '#4F7BFF',
-    backgroundColor: 'rgba(22, 40, 150, 0.75)',
+    borderColor: colors.tag.border,
+    backgroundColor: colors.tag.background,
   },
 
   tagText: {

@@ -17,7 +17,7 @@ import { formatShortDate, timeAgo } from '../formatDate';
 const HERO_HEIGHT = 300;
 const SMALL_BUTTON = 30;
 
-export default function ArticleDetailsScreen({ route, navigation }: DetailsScreenProps) {
+export default function ArticleDetailsScreen({ route }: DetailsScreenProps) {
   // Only the id arrives through navigation. The article itself is loaded here.
   const { articleId } = route.params;
 
@@ -35,19 +35,13 @@ export default function ArticleDetailsScreen({ route, navigation }: DetailsScree
     }
   };
 
-  const topBar = (
-    <View style={[styles.topBar, { top: insets.top + spacing.sm }]}>
-      <RoundButton icon="arrow-left" label="Go back" onPress={() => navigation.goBack()} />
-    </View>
-  );
-
+  // There is no back button: the phone's back button or a swipe from the left edge returns.
   if (isLoading) {
     return (
       <AppBackground>
         <View style={styles.center}>
           <LoadingState message="Loading article…" />
         </View>
-        {topBar}
       </AppBackground>
     );
   }
@@ -64,7 +58,6 @@ export default function ArticleDetailsScreen({ route, navigation }: DetailsScree
             onAction={() => refetch()}
           />
         </View>
-        {topBar}
       </AppBackground>
     );
   }
@@ -86,7 +79,7 @@ export default function ArticleDetailsScreen({ route, navigation }: DetailsScree
           )}
           {/* Fades the picture into the background behind the text. */}
           <LinearGradient
-            colors={['rgba(2, 8, 23, 0.55)', 'transparent', colors.background]}
+            colors={[colors.overlay.heroTop, 'transparent', colors.background]}
             locations={[0, 0.4, 1]}
             style={styles.heroImage}
           />
@@ -137,14 +130,12 @@ export default function ArticleDetailsScreen({ route, navigation }: DetailsScree
           </View>
         </View>
       </ScrollView>
-
-      {topBar}
     </AppBackground>
   );
 }
 
 interface RoundButtonProps {
-  icon: 'arrow-left' | 'heart';
+  icon: 'heart';
   label: string;
   onPress: () => void;
   active?: boolean;
@@ -186,14 +177,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
 
-  topBar: {
-    position: 'absolute',
-    left: spacing.lg,
-    right: spacing.lg,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-
   roundButton: {
     width: touchTarget,
     height: touchTarget,
@@ -201,8 +184,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(70, 100, 190, 0.6)',
-    backgroundColor: 'rgba(6, 21, 62, 0.85)',
+    borderColor: colors.roundButton.border,
+    backgroundColor: colors.roundButton.background,
   },
 
   roundButtonSmall: {
@@ -213,7 +196,7 @@ const styles = StyleSheet.create({
 
   roundButtonActive: {
     overflow: 'hidden',
-    borderColor: '#5B63FF',
+    borderColor: colors.activeBorder,
   },
 
   roundButtonFill: {
@@ -258,8 +241,8 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xs,
     borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: '#4F7BFF',
-    backgroundColor: 'rgba(22, 40, 150, 0.75)',
+    borderColor: colors.tag.border,
+    backgroundColor: colors.tag.background,
   },
 
   tagText: {

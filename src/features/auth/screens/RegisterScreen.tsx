@@ -134,12 +134,7 @@ export default function RegisterScreen({ navigation }: RegisterScreenProps) {
           </Text>
         )}
 
-        <GradientButton
-          title="Register"
-          onPress={() => onSubmit()}
-          isLoading={isLoading}
-          icon="arrow-right"
-        />
+        <GradientButton title="Register" onPress={() => onSubmit()} isLoading={isLoading} />
 
         <View style={styles.footer}>
           <View style={styles.divider} />
@@ -183,7 +178,7 @@ const styles = StyleSheet.create({
     height: 20,
     borderRadius: 6,
     borderWidth: 1,
-    borderColor: '#6075BD',
+    borderColor: colors.checkboxBorder,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -8,6 +8,8 @@ import {
   StyleSheet,
 } from 'react-native';
 
+import { colors } from '../../../theme';
+
 export default function SplashLoader() {
   // useState keeps the same Animated.Value for the whole life of the component.
   const [rotation] = useState(() => new Animated.Value(0));
@@ -59,15 +61,15 @@ const styles = StyleSheet.create({
     height: 36,
     borderRadius: 18,
     borderWidth: 4,
-    borderTopColor: '#2FB4FF',
-    borderLeftColor: '#2A7BFF',
-    borderRightColor: '#533BFF',
-    borderBottomColor: '#8B2CF5',
+    borderTopColor: colors.splash.ringTop,
+    borderLeftColor: colors.splash.ringLeft,
+    borderRightColor: colors.splash.ringRight,
+    borderBottomColor: colors.splash.ringBottom,
     marginBottom: 14,
   },
 
   loadingText: {
-    color: '#E0E5F5',
+    color: colors.splash.text,
     fontSize: 14,
     letterSpacing: 0.2,
   },

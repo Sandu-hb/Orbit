@@ -30,7 +30,7 @@ export default function GradientButton({
       style={({ pressed }) => (pressed || isLoading) && styles.pressed}
     >
       <LinearGradient
-        colors={['#19B5FF', '#0B4DFF', '#5B2BFF', '#C463FF']}
+        colors={colors.button.gradient}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 0 }}
         style={styles.button}
@@ -58,7 +58,7 @@ const styles = StyleSheet.create({
     height: touchTarget,
     borderRadius: touchTarget / 2,
     borderWidth: 1,
-    borderColor: 'rgba(190, 160, 255, 0.45)',
+    borderColor: colors.button.border,
   },
 
   text: {

@@ -15,7 +15,7 @@ import {
 import { useIsFocused } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
 
-import { colors, fontSize, radius, spacing } from '../../../theme';
+import { colors, fontSize, radius, shadows, spacing } from '../../../theme';
 import type { Article } from '../../articles/articleTypes';
 
 /** Space between the card and the screen edge. */
@@ -91,14 +91,14 @@ export default function FeaturedCarousel({ articles, onOpen }: FeaturedCarouselP
 
                 {/* Darkens the left side and the bottom so the text stays readable. */}
                 <LinearGradient
-                  colors={['rgba(3, 8, 40, 0.95)', 'rgba(3, 8, 40, 0.6)', 'rgba(3, 8, 40, 0.05)']}
+                  colors={colors.overlay.carouselSide}
                   locations={[0, 0.55, 1]}
                   start={{ x: 0, y: 0.5 }}
                   end={{ x: 1, y: 0.5 }}
                   style={styles.image}
                 />
                 <LinearGradient
-                  colors={['transparent', 'rgba(3, 8, 40, 0.85)']}
+                  colors={colors.overlay.carouselBottom}
                   start={{ x: 0.5, y: 0.35 }}
                   end={{ x: 0.5, y: 1 }}
                   style={styles.image}
@@ -165,7 +165,7 @@ const styles = StyleSheet.create({
 
   glow: {
     borderRadius: 34,
-    boxShadow: '0px 0px 22px rgba(84, 92, 255, 0.6)',
+    boxShadow: shadows.card,
   },
 
   pressed: {
@@ -178,11 +178,11 @@ const styles = StyleSheet.create({
     borderRadius: 34,
     // Each side has its own colour, so the border fades from blue to purple.
     borderWidth: 1.5,
-    borderTopColor: '#3FA2FF',
-    borderLeftColor: '#2F7BFF',
-    borderRightColor: '#9B4DFF',
-    borderBottomColor: '#6A5BFF',
-    backgroundColor: '#050B2E',
+    borderTopColor: colors.featured.borderTop,
+    borderLeftColor: colors.featured.borderLeft,
+    borderRightColor: colors.featured.borderRight,
+    borderBottomColor: colors.featured.borderBottom,
+    backgroundColor: colors.featured.background,
   },
 
   placeholder: {
@@ -215,8 +215,8 @@ const styles = StyleSheet.create({
     marginBottom: 2,
     borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: '#4F7BFF',
-    backgroundColor: 'rgba(22, 40, 150, 0.75)',
+    borderColor: colors.tag.border,
+    backgroundColor: colors.tag.background,
   },
 
   tagText: {
@@ -246,7 +246,7 @@ const styles = StyleSheet.create({
     width: 7,
     height: 7,
     borderRadius: 4,
-    backgroundColor: '#2E347A',
+    backgroundColor: colors.featured.dotInactive,
   },
 
   dotActive: {

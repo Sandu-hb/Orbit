@@ -178,7 +178,7 @@ const styles = StyleSheet.create({
     height: 20,
     borderRadius: 6,
     borderWidth: 1,
-    borderColor: '#6075BD',
+    borderColor: colors.checkboxBorder,
     alignItems: 'center',
     justifyContent: 'center',
   },

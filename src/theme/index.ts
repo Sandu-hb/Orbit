@@ -39,4 +39,14 @@ export const iconSize = {
   large: 28,
 };
 
-export const theme = { colors, spacing, radius, fontSize, touchTarget, iconSize };
+/** Soft neon glows around cards, buttons and pictures. */
+export const shadows = {
+  card: `0px 0px 22px ${colors.glow.card}`,
+  avatar: `0px 0px 14px ${colors.glow.avatar}`,
+  tabBar: `0px 0px 16px ${colors.glow.tabBar}`,
+  active: `0px 0px 12px ${colors.glow.active}`,
+  authCard: `0px 0px 18px ${colors.glow.authCard}`,
+  danger: `0px 0px 14px ${colors.glow.danger}`,
+};
+
+export const theme = { colors, spacing, radius, fontSize, touchTarget, iconSize, shadows };

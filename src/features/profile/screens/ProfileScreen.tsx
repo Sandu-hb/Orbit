@@ -6,12 +6,13 @@ import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import AppBackground from '../../../components/AppBackground';
 import { useTabBarSpace } from '../../../components/BottomTabBar';
 import { secureStorage } from '../../../services/secureStorage';
+import { colors } from '../../../theme';
 import { clearCredentials } from '../../auth/authSlice';
 import { selectFavourites } from '../../favourites/favouritesSlice';
 import ProfileCard, { type ProfileStat } from '../components/ProfileCard';
 import ProfileMenuItem from '../components/ProfileMenuItem';
 
-const STAT_COLOR = '#4A7DFF';
+const STAT_COLOR = colors.profile.statIcon;
 
 const MENU = [
   { icon: 'user', title: 'Edit Profile', subtitle: 'Update your personal information' },

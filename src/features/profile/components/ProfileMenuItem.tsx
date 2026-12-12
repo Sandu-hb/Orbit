@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Feather from '@expo/vector-icons/Feather';
 import { LinearGradient } from 'expo-linear-gradient';
 
-import { colors, fontSize, iconSize, touchTarget } from '../../../theme';
+import { colors, fontSize, iconSize, shadows, touchTarget } from '../../../theme';
 import type { IconName } from '../../../types/icons';
 
 interface ProfileMenuItemProps {
@@ -17,13 +17,13 @@ interface ProfileMenuItemProps {
 
 // Each row is a thin gradient border around a dark gradient fill.
 const NORMAL = {
-  border: ['#2852D8', '#24317E', '#4A2DB8'] as const,
-  fill: ['#030C28', '#08122F', '#0B1036'] as const,
+  border: colors.menuItem.borderGradient,
+  fill: colors.menuItem.fillGradient,
 };
 
 const DANGER = {
-  border: ['#F0386A', '#B5246F', '#A32FD6'] as const,
-  fill: ['#2A0A22', '#2C0F3C', '#4C125A'] as const,
+  border: colors.menuItem.dangerBorderGradient,
+  fill: colors.menuItem.dangerFillGradient,
 };
 
 export default function ProfileMenuItem({
@@ -81,7 +81,7 @@ const styles = StyleSheet.create({
   },
 
   borderDanger: {
-    boxShadow: '0px 0px 14px rgba(240, 56, 106, 0.35)',
+    boxShadow: shadows.danger,
   },
 
   row: {
@@ -102,7 +102,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.06)',
+    borderColor: colors.menuItem.iconBorder,
     backgroundColor: colors.iconBackground,
   },
 
@@ -126,7 +126,7 @@ const styles = StyleSheet.create({
   },
 
   subtitle: {
-    color: '#C3C9DE',
+    color: colors.menuItem.subtitle,
     fontSize: 12.5,
     marginTop: 1,
   },

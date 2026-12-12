@@ -6,7 +6,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { MainTabParamList } from '../navigation/types';
-import { colors, fontSize, iconSize, spacing } from '../theme';
+import { colors, fontSize, iconSize, shadows, spacing } from '../theme';
 import type { IconName } from '../types/icons';
 
 const TAB_ICONS: Record<keyof MainTabParamList, IconName> = {
@@ -86,9 +86,9 @@ const styles = StyleSheet.create({
     padding: 5,
     borderRadius: 32,
     borderWidth: 1,
-    borderColor: '#21419A',
-    backgroundColor: 'rgba(2, 11, 42, 0.75)',
-    boxShadow: '0px 0px 16px rgba(40, 80, 255, 0.35)',
+    borderColor: colors.tabBar.border,
+    backgroundColor: colors.tabBar.background,
+    boxShadow: shadows.tabBar,
   },
 
   tab: {
@@ -107,8 +107,8 @@ const styles = StyleSheet.create({
     bottom: 0,
     borderRadius: 27,
     borderWidth: 1,
-    borderColor: '#5B63FF',
-    boxShadow: '0px 0px 12px rgba(91, 99, 255, 0.55)',
+    borderColor: colors.activeBorder,
+    boxShadow: shadows.active,
   },
 
   label: {
