@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 
 import { LinearGradient } from 'expo-linear-gradient';
@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import AppBackground from '../../../components/AppBackground';
+import BadgeButton from '../../../components/BadgeButton';
 import { useTabBarSpace } from '../../../components/BottomTabBar';
 import StateMessage from '../../../components/StateMessage';
 import type { TabScreenProps } from '../../../navigation/types';
@@ -13,6 +14,9 @@ import { colors, fontSize, spacing } from '../../../theme';
 import type { Article } from '../../articles/articleTypes';
 import ArticleCard from '../../articles/components/ArticleCard';
 import { removeFavourite, selectFavourites } from '../favouritesSlice';
+
+/** Favourites shown before "Show more" is tapped. */
+const PREVIEW_COUNT = 4;
 
 export default function FavouritesScreen({ navigation }: TabScreenProps<'Favourites'>) {
   const insets = useSafeAreaInsets();
@@ -32,10 +36,33 @@ export default function FavouritesScreen({ navigation }: TabScreenProps<'Favouri
 
   const count = favourites.length;
 
+  // Only the newest few show at first. "Show more" lists the rest.
+  const [showAll, setShowAll] = useState(false);
+  const visibleFavourites = useMemo(
+    () => (showAll ? favourites : favourites.slice(0, PREVIEW_COUNT)),
+    [showAll, favourites]
+  );
+  const hiddenCount = count - PREVIEW_COUNT;
+
+  const renderFooter = () => {
+    if (hiddenCount <= 0) return null;
+
+    return (
+      <BadgeButton
+        label={showAll ? 'Show less' : 'Show more'}
+        icon={showAll ? 'chevrons-up' : 'chevrons-down'}
+        onPress={() => setShowAll((value) => !value)}
+        accessibilityLabel={showAll ? 'Show fewer favourites' : `Show ${hiddenCount} more favourites`}
+        expanded={showAll}
+      />
+    );
+  };
+
   return (
     <AppBackground>
       <FlatList
-        data={favourites}
+        data={visibleFavourites}
+        ListFooterComponent={renderFooter}
         keyExtractor={(article) => String(article.id)}
         renderItem={({ item }) => (
           <ArticleCard

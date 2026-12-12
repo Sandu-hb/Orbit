@@ -12,16 +12,16 @@ import {
   type NativeSyntheticEvent,
 } from 'react-native';
 
-import Feather from '@expo/vector-icons/Feather';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import AppBackground from '../../../components/AppBackground';
+import BadgeButton from '../../../components/BadgeButton';
 import { useTabBarSpace } from '../../../components/BottomTabBar';
 import StateMessage from '../../../components/StateMessage';
 import type { TabScreenProps } from '../../../navigation/types';
-import { colors, fontSize, iconSize, radius, spacing, touchTarget } from '../../../theme';
+import { colors, fontSize, spacing, touchTarget } from '../../../theme';
 import { useGetArticlesInfiniteQuery } from '../../articles/articlesApi';
 import type { Article } from '../../articles/articleTypes';
 import { uniqueById } from '../../articles/articleUtils';
@@ -217,17 +217,12 @@ export default function HomeScreen({ navigation }: TabScreenProps<'Home'>) {
   const renderFooter = () => {
     if (showScrollBadge) {
       return (
-        <Pressable
+        <BadgeButton
+          label="Scroll"
+          icon="chevrons-down"
           onPress={expand}
-          style={styles.badgeArea}
-          accessibilityRole="button"
           accessibilityLabel="Show more articles"
-        >
-          <View style={styles.badge}>
-            <Feather name="chevrons-down" size={iconSize.small} color={colors.accentCyan} />
-            <Text style={styles.badgeText}>Scroll</Text>
-          </View>
-        </Pressable>
+        />
       );
     }
 
@@ -370,32 +365,6 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
     paddingVertical: spacing.lg,
     textAlign: 'center',
-  },
-
-  // The tap area stays 48 tall, but the badge sits at its top, close to the last card.
-  badgeArea: {
-    minHeight: touchTarget,
-    alignItems: 'center',
-    justifyContent: 'flex-start',
-    paddingTop: spacing.md,
-  },
-
-  badge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 14,
-    paddingVertical: 6,
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: colors.borderLeft,
-    backgroundColor: colors.glassBackground,
-  },
-
-  badgeText: {
-    color: colors.textPrimary,
-    fontSize: fontSize.caption,
-    fontWeight: '600',
   },
 
   footerText: {

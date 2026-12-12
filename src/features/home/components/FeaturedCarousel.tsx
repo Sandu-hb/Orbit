@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
+  AccessibilityInfo,
   FlatList,
   Image,
   Pressable,
@@ -11,6 +12,7 @@ import {
   type NativeSyntheticEvent,
 } from 'react-native';
 
+import { useIsFocused } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
 
 import { colors, fontSize, radius, spacing } from '../../../theme';
@@ -22,6 +24,9 @@ export const CAROUSEL_SIDE = 16;
 /** Card width divided by its height, as in the design. */
 const CARD_RATIO = 2.3;
 
+/** Time each card stays on screen before the next one slides in (ms). */
+const AUTO_SLIDE_DELAY = 4000;
+
 interface FeaturedCarouselProps {
   articles: Article[];
   onOpen: (articleId: number) => void;
@@ -30,9 +35,28 @@ interface FeaturedCarouselProps {
 /** Large swipeable article cards with page dots underneath. */
 export default function FeaturedCarousel({ articles, onOpen }: FeaturedCarouselProps) {
   const { width } = useWindowDimensions();
+  const listRef = useRef<FlatList<Article>>(null);
   const [page, setPage] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const isFocused = useIsFocused();
+  const reduceMotion = useReduceMotion();
 
   const cardHeight = Math.round((width - CAROUSEL_SIDE * 2) / CARD_RATIO);
+  const canAutoSlide = articles.length > 1 && !isDragging && isFocused && !reduceMotion;
+
+  // Moves to the next card after a pause, and back to the first after the last.
+  // The timer starts again whenever the page changes, so a manual swipe resets it.
+  useEffect(() => {
+    if (!canAutoSlide) return;
+
+    const timer = setTimeout(() => {
+      const next = (page + 1) % articles.length;
+      listRef.current?.scrollToOffset({ offset: next * width, animated: true });
+      setPage(next);
+    }, AUTO_SLIDE_DELAY);
+
+    return () => clearTimeout(timer);
+  }, [canAutoSlide, page, articles.length, width]);
 
   const handleScrollEnd = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     setPage(Math.round(event.nativeEvent.contentOffset.x / width));
@@ -41,11 +65,15 @@ export default function FeaturedCarousel({ articles, onOpen }: FeaturedCarouselP
   return (
     <View>
       <FlatList
+        ref={listRef}
         data={articles}
         keyExtractor={(article) => String(article.id)}
         horizontal
         pagingEnabled
         showsHorizontalScrollIndicator={false}
+        // Auto-slide waits while the user is swiping.
+        onScrollBeginDrag={() => setIsDragging(true)}
+        onScrollEndDrag={() => setIsDragging(false)}
         onMomentumScrollEnd={handleScrollEnd}
         renderItem={({ item }) => (
           // Each page is a full screen wide, so the glow around the card is not cut off.
@@ -102,6 +130,19 @@ export default function FeaturedCarousel({ articles, onOpen }: FeaturedCarouselP
       </View>
     </View>
   );
+}
+
+/** True when the phone's "Reduce motion" setting is on. */
+function useReduceMotion() {
+  const [reduceMotion, setReduceMotion] = useState(false);
+
+  useEffect(() => {
+    AccessibilityInfo.isReduceMotionEnabled().then(setReduceMotion);
+    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion);
+    return () => subscription.remove();
+  }, []);
+
+  return reduceMotion;
 }
 
 /** Empty card shown while the articles load. */
