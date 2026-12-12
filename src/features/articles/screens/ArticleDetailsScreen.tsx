@@ -15,6 +15,7 @@ import { useGetArticleByIdQuery } from '../articlesApi';
 import { formatShortDate, timeAgo } from '../formatDate';
 
 const HERO_HEIGHT = 300;
+const SMALL_BUTTON = 30;
 
 export default function ArticleDetailsScreen({ route, navigation }: DetailsScreenProps) {
   // Only the id arrives through navigation. The article itself is loaded here.
@@ -37,14 +38,6 @@ export default function ArticleDetailsScreen({ route, navigation }: DetailsScree
   const topBar = (
     <View style={[styles.topBar, { top: insets.top + spacing.sm }]}>
       <RoundButton icon="arrow-left" label="Go back" onPress={() => navigation.goBack()} />
-      {article && (
-        <RoundButton
-          icon="heart"
-          label={isFavourite ? 'Remove from favourites' : 'Add to favourites'}
-          active={isFavourite}
-          onPress={() => dispatch(toggleFavourite(article))}
-        />
-      )}
     </View>
   );
 
@@ -77,7 +70,8 @@ export default function ArticleDetailsScreen({ route, navigation }: DetailsScree
   }
 
   return (
-    <AppBackground>
+    // The space picture starts under the article photo, so its galaxy shows below it.
+    <AppBackground imageTop={HERO_HEIGHT}>
       <ScrollView
         contentContainerStyle={{ paddingBottom: insets.bottom + spacing.xxl }}
         showsVerticalScrollIndicator={false}
@@ -99,8 +93,19 @@ export default function ArticleDetailsScreen({ route, navigation }: DetailsScree
         </View>
 
         <View style={styles.content}>
-          <View style={styles.tag}>
-            <Text style={styles.tagText}>{article.news_site}</Text>
+          <View style={styles.tagRow}>
+            <View style={styles.tag}>
+              <Text style={styles.tagText} numberOfLines={1}>
+                {article.news_site}
+              </Text>
+            </View>
+            <RoundButton
+              icon="heart"
+              label={isFavourite ? 'Remove from favourites' : 'Add to favourites'}
+              active={isFavourite}
+              small
+              onPress={() => dispatch(toggleFavourite(article))}
+            />
           </View>
 
           <Text style={styles.title} accessibilityRole="header">
@@ -143,16 +148,24 @@ interface RoundButtonProps {
   label: string;
   onPress: () => void;
   active?: boolean;
+  /** A smaller circle. hitSlop keeps the tap area at the full touch target. */
+  small?: boolean;
 }
 
-function RoundButton({ icon, label, onPress, active = false }: RoundButtonProps) {
+function RoundButton({ icon, label, onPress, active = false, small = false }: RoundButtonProps) {
   return (
     <Pressable
       onPress={onPress}
+      hitSlop={small ? (touchTarget - SMALL_BUTTON) / 2 : undefined}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ selected: active }}
-      style={({ pressed }) => [styles.roundButton, active && styles.roundButtonActive, pressed && styles.pressed]}
+      style={({ pressed }) => [
+        styles.roundButton,
+        small && styles.roundButtonSmall,
+        active && styles.roundButtonActive,
+        pressed && styles.pressed,
+      ]}
     >
       {active && (
         <LinearGradient
@@ -162,7 +175,7 @@ function RoundButton({ icon, label, onPress, active = false }: RoundButtonProps)
           style={styles.roundButtonFill}
         />
       )}
-      <Feather name={icon} size={iconSize.medium} color={colors.textPrimary} />
+      <Feather name={icon} size={small ? 14 : iconSize.medium} color={colors.textPrimary} />
     </Pressable>
   );
 }
@@ -190,6 +203,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(70, 100, 190, 0.6)',
     backgroundColor: 'rgba(6, 21, 62, 0.85)',
+  },
+
+  roundButtonSmall: {
+    width: SMALL_BUTTON,
+    height: SMALL_BUTTON,
+    borderRadius: SMALL_BUTTON / 2,
   },
 
   roundButtonActive: {
@@ -234,7 +253,7 @@ const styles = StyleSheet.create({
   },
 
   tag: {
-    alignSelf: 'flex-start',
+    flexShrink: 1,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.xs,
     borderRadius: radius.pill,
@@ -247,6 +266,14 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
     fontSize: fontSize.caption,
     fontWeight: '600',
+  },
+
+  // The source badge on the left, the heart on the right, centred on one line.
+  tagRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.md,
   },
 
   title: {
