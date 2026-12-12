@@ -1,8 +1,9 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import Ionicons from '@expo/vector-icons/Ionicons';
+import Feather from '@expo/vector-icons/Feather';
 import { LinearGradient } from 'expo-linear-gradient';
 
+import { colors, fontSize, iconSize, touchTarget } from '../../../theme';
 import type { IconName } from '../../../types/icons';
 
 interface ProfileMenuItemProps {
@@ -32,7 +33,7 @@ export default function ProfileMenuItem({
   onPress,
   danger = false,
 }: ProfileMenuItemProps) {
-  const colors = danger ? DANGER : NORMAL;
+  const palette = danger ? DANGER : NORMAL;
 
   return (
     <Pressable
@@ -42,19 +43,19 @@ export default function ProfileMenuItem({
       style={({ pressed }) => pressed && styles.pressed}
     >
       <LinearGradient
-        colors={colors.border}
+        colors={palette.border}
         start={{ x: 0, y: 0.5 }}
         end={{ x: 1, y: 0.5 }}
         style={[styles.border, danger && styles.borderDanger]}
       >
         <LinearGradient
-          colors={colors.fill}
+          colors={palette.fill}
           start={{ x: 0, y: 0.5 }}
           end={{ x: 1, y: 0.5 }}
           style={styles.row}
         >
           <View style={[styles.iconBox, danger && styles.iconBoxDanger]}>
-            <Ionicons name={icon} size={24} color={danger ? '#FF4D7D' : '#FFFFFF'} />
+            <Feather name={icon} size={iconSize.medium} color={danger ? colors.danger : colors.textPrimary} />
           </View>
 
           <View style={styles.texts}>
@@ -62,7 +63,7 @@ export default function ProfileMenuItem({
             {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
           </View>
 
-          {!danger && <Ionicons name="chevron-forward" size={22} color="#FFFFFF" />}
+          {!danger && <Feather name="chevron-right" size={iconSize.medium} color={colors.textPrimary} />}
         </LinearGradient>
       </LinearGradient>
     </Pressable>
@@ -87,7 +88,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 14,
-    minHeight: 52,
+    minHeight: touchTarget + 4,
     paddingVertical: 6,
     paddingLeft: 8,
     paddingRight: 18,
@@ -102,7 +103,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.06)',
-    backgroundColor: '#0C1C46',
+    backgroundColor: colors.iconBackground,
   },
 
   iconBoxDanger: {
@@ -115,13 +116,13 @@ const styles = StyleSheet.create({
   },
 
   title: {
-    color: '#FFFFFF',
-    fontSize: 16,
+    color: colors.textPrimary,
+    fontSize: fontSize.body + 1,
     fontWeight: '600',
   },
 
   titleDanger: {
-    color: '#FF4D7D',
+    color: colors.danger,
   },
 
   subtitle: {

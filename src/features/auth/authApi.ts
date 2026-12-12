@@ -1,29 +1,15 @@
-
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 
 import type { AuthResponse, LoginCredentials, RegisterData, User } from './authTypes';
 
-interface AuthRootState {
-  auth: {
-    accessToken: string | null;
-  };
-}
+/** Keep the session for 30 days, so "Remember me" lasts between app launches. */
+const SESSION_MINUTES = 60 * 24 * 30;
 
 export const authApi = createApi({
   reducerPath: 'authApi',
 
   baseQuery: fetchBaseQuery({
     baseUrl: 'https://dummyjson.com/',
-
-    prepareHeaders: (headers, { getState }) => {
-      const token = (getState() as AuthRootState).auth.accessToken;
-
-      if (token) {
-        headers.set('Authorization', `Bearer ${token}`);
-      }
-
-      return headers;
-    },
   }),
 
   endpoints: (builder) => ({
@@ -31,7 +17,7 @@ export const authApi = createApi({
       query: (credentials) => ({
         url: 'auth/login',
         method: 'POST',
-        body: credentials,
+        body: { ...credentials, expiresInMins: SESSION_MINUTES },
       }),
     }),
 
@@ -44,14 +30,22 @@ export const authApi = createApi({
       }),
     }),
 
-    getCurrentUser: builder.query<User, void>({
-      query: () => 'auth/me',
+    /** Loads the signed-in user for a saved token. Used to restore the session at start-up. */
+    getCurrentUser: builder.query<User, string>({
+      query: (token) => ({
+        url: 'auth/me',
+        headers: { Authorization: `Bearer ${token}` },
+      }),
+      transformResponse: ({ id, username, email, firstName, lastName, image }: User) => ({
+        id,
+        username,
+        email,
+        firstName,
+        lastName,
+        image,
+      }),
     }),
   }),
 });
 
-export const {
-  useLoginMutation,
-  useRegisterMutation,
-  useGetCurrentUserQuery,
-} = authApi;
+export const { useLoginMutation, useRegisterMutation } = authApi;

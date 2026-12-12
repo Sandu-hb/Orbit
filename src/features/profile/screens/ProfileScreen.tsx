@@ -2,23 +2,21 @@ import { Alert, Image, ScrollView, StyleSheet, View } from 'react-native';
 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useAppSelector } from '../../../app/hooks';
+import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import AppBackground from '../../../components/AppBackground';
+import { secureStorage } from '../../../services/secureStorage';
+import { clearCredentials } from '../../auth/authSlice';
+import { selectFavourites } from '../../favourites/favouritesSlice';
 import ProfileCard, { type ProfileStat } from '../components/ProfileCard';
 import ProfileMenuItem from '../components/ProfileMenuItem';
 
-// Sample numbers from the design. The demo API has no learning data yet.
-const STATS: ProfileStat[] = [
-  { icon: 'rocket-outline', iconColor: '#4A7DFF', value: 12, label: 'Courses' },
-  { icon: 'layers-outline', iconColor: '#4A7DFF', value: 8, label: 'Certificates' },
-  { icon: 'stats-chart', iconColor: '#4A7DFF', value: 320, label: 'Points' },
-];
+const STAT_COLOR = '#4A7DFF';
 
 const MENU = [
-  { icon: 'person-outline', title: 'Edit Profile', subtitle: 'Update your personal information' },
-  { icon: 'lock-closed-outline', title: 'Change Password', subtitle: 'Keep your account secure' },
-  { icon: 'moon-outline', title: 'Appearance', subtitle: 'Customize the app look and feel' },
-  { icon: 'settings-outline', title: 'Settings', subtitle: 'Manage your app preferences' },
+  { icon: 'user', title: 'Edit Profile', subtitle: 'Update your personal information' },
+  { icon: 'lock', title: 'Change Password', subtitle: 'Keep your account secure' },
+  { icon: 'moon', title: 'Appearance', subtitle: 'Customize the app look and feel' },
+  { icon: 'settings', title: 'Settings', subtitle: 'Manage your app preferences' },
 ] as const;
 
 function showComingSoon(title: string) {
@@ -27,7 +25,39 @@ function showComingSoon(title: string) {
 
 export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
+  const dispatch = useAppDispatch();
   const user = useAppSelector((state) => state.auth.user);
+  const favourites = useAppSelector(selectFavourites);
+
+  // Real numbers from the saved favourites.
+  const stats: ProfileStat[] = [
+    { icon: 'heart', iconColor: STAT_COLOR, value: favourites.length, label: 'Favourites' },
+    {
+      icon: 'globe',
+      iconColor: STAT_COLOR,
+      value: new Set(favourites.map((article) => article.news_site)).size,
+      label: 'News sources',
+    },
+  ];
+
+  const confirmLogout = () => {
+    Alert.alert('Log out', 'Are you sure you want to log out?', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Logout',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await secureStorage.deleteToken();
+          } catch (error) {
+            // SecureStore is unavailable on web. Logging out should still work.
+            console.warn('Could not delete the saved token', error);
+          }
+          dispatch(clearCredentials());
+        },
+      },
+    ]);
+  };
 
   return (
     <AppBackground>
@@ -53,7 +83,7 @@ export default function ProfileScreen() {
         <ProfileCard
           name={user ? `${user.firstName} ${user.lastName}`.trim() : 'Guest'}
           email={user?.email ?? ''}
-          stats={STATS}
+          stats={stats}
         />
 
         <View style={styles.menu}>
@@ -66,6 +96,8 @@ export default function ProfileScreen() {
               onPress={() => showComingSoon(item.title)}
             />
           ))}
+
+          <ProfileMenuItem icon="log-out" title="Logout" onPress={confirmLogout} danger />
         </View>
       </ScrollView>
     </AppBackground>

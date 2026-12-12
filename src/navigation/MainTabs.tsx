@@ -1,35 +1,26 @@
-import { useCallback, useEffect, useState } from 'react';
-import { BackHandler, View } from 'react-native';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 
-import BottomTabBar, { type TabName } from '../components/BottomTabBar';
-import ComingSoonScreen from '../components/ComingSoonScreen';
+import BottomTabBar from '../components/BottomTabBar';
+import FavouritesScreen from '../features/favourites/screens/FavouritesScreen';
+import HomeScreen from '../features/home/screens/HomeScreen';
 import ProfileScreen from '../features/profile/screens/ProfileScreen';
+import type { MainTabParamList } from './types';
 
-/** Screens shown after sign-in, with the floating tab bar. */
+const Tab = createBottomTabNavigator<MainTabParamList>();
+
 export default function MainTabs() {
-  // Profile is the only finished screen, so it opens first for now.
-  const [tab, setTab] = useState<TabName>('profile');
-  const goHome = useCallback(() => setTab('home'), []);
-
-  // The Android back button returns to Home before closing the app.
-  useEffect(() => {
-    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (tab === 'home') return false;
-      goHome();
-      return true;
-    });
-
-    return () => subscription.remove();
-  }, [tab, goHome]);
-
   return (
-    <View style={{ flex: 1 }}>
-      {tab === 'profile' && <ProfileScreen />}
-      {tab === 'home' && <ComingSoonScreen title="Home" />}
-      {tab === 'explore' && <ComingSoonScreen title="Explore" />}
-      {tab === 'learning' && <ComingSoonScreen title="My Learning" />}
-
-      <BottomTabBar active={tab} onChange={setTab} />
-    </View>
+    <Tab.Navigator
+      tabBar={(props) => <BottomTabBar {...props} />}
+      screenOptions={{
+        headerShown: false,
+        // Each screen draws its own space background.
+        sceneStyle: { backgroundColor: 'transparent' },
+      }}
+    >
+      <Tab.Screen name="Home" component={HomeScreen} />
+      <Tab.Screen name="Favourites" component={FavouritesScreen} />
+      <Tab.Screen name="Profile" component={ProfileScreen} />
+    </Tab.Navigator>
   );
 }

@@ -1,20 +1,24 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
 
-import Ionicons from '@expo/vector-icons/Ionicons';
+import Feather from '@expo/vector-icons/Feather';
 import { LinearGradient } from 'expo-linear-gradient';
+
+import { colors, fontSize, iconSize, touchTarget } from '../theme';
+import type { IconName } from '../types/icons';
 
 interface GradientButtonProps {
   title: string;
   onPress: () => void;
   isLoading?: boolean;
-  showArrow?: boolean;
+  /** Optional icon on the right side of the button. */
+  icon?: IconName;
 }
 
 export default function GradientButton({
   title,
   onPress,
   isLoading = false,
-  showArrow = false,
+  icon,
 }: GradientButtonProps) {
   return (
     <Pressable
@@ -22,6 +26,7 @@ export default function GradientButton({
       disabled={isLoading}
       accessibilityRole="button"
       accessibilityLabel={title}
+      accessibilityState={{ busy: isLoading }}
       style={({ pressed }) => (pressed || isLoading) && styles.pressed}
     >
       <LinearGradient
@@ -31,12 +36,12 @@ export default function GradientButton({
         style={styles.button}
       >
         {isLoading ? (
-          <ActivityIndicator color="#FFFFFF" />
+          <ActivityIndicator color={colors.textPrimary} />
         ) : (
           <>
             <Text style={styles.text}>{title}</Text>
-            {showArrow && (
-              <Ionicons name="arrow-forward" size={24} color="#FFFFFF" style={styles.arrow} />
+            {icon && (
+              <Feather name={icon} size={iconSize.medium} color={colors.textPrimary} style={styles.icon} />
             )}
           </>
         )}
@@ -50,19 +55,19 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    height: 46,
-    borderRadius: 23,
+    height: touchTarget,
+    borderRadius: touchTarget / 2,
     borderWidth: 1,
     borderColor: 'rgba(190, 160, 255, 0.45)',
   },
 
   text: {
-    color: '#FFFFFF',
-    fontSize: 17,
+    color: colors.textPrimary,
+    fontSize: fontSize.subtitle,
     fontWeight: '600',
   },
 
-  arrow: {
+  icon: {
     position: 'absolute',
     right: 22,
   },

@@ -1,8 +1,9 @@
 import { Alert, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import Ionicons from '@expo/vector-icons/Ionicons';
+import Feather from '@expo/vector-icons/Feather';
 import { LinearGradient } from 'expo-linear-gradient';
 
+import { colors, fontSize } from '../../../theme';
 import type { IconName } from '../../../types/icons';
 
 export interface ProfileStat {
@@ -45,18 +46,18 @@ export default function ProfileCard({ name, email, stats }: ProfileCardProps) {
             <Pressable
               style={styles.editButton}
               onPress={() => Alert.alert('Edit photo', 'Changing your photo is not available yet.')}
-              hitSlop={8}
+              hitSlop={9}
               accessibilityRole="button"
               accessibilityLabel="Edit profile photo"
             >
-              <Ionicons name="pencil-outline" size={16} color="#FFFFFF" />
+              <Feather name="edit-2" size={14} color={colors.textPrimary} />
             </Pressable>
           </View>
 
           <View style={styles.info}>
             <Text style={styles.caption}>My Profile</Text>
             <LinearGradient
-              colors={['#1EEDF3', '#8647F5']}
+              colors={colors.accentGradient}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
               style={styles.accent}
@@ -66,7 +67,7 @@ export default function ProfileCard({ name, email, stats }: ProfileCardProps) {
             </Text>
 
             <View style={styles.detailRow}>
-              <Ionicons name="mail-outline" size={16} color="#FFFFFF" />
+              <Feather name="mail" size={15} color={colors.textPrimary} />
               <Text style={styles.detailText} numberOfLines={1}>
                 {email}
               </Text>
@@ -81,7 +82,7 @@ export default function ProfileCard({ name, email, stats }: ProfileCardProps) {
           {stats.map((stat, index) => (
             <View key={stat.label} style={[styles.stat, index > 0 && styles.statSeparator]}>
               <View style={styles.statValueRow}>
-                <Ionicons name={stat.icon} size={22} color={stat.iconColor} />
+                <Feather name={stat.icon} size={20} color={stat.iconColor} />
                 <Text style={styles.statValue}>{stat.value}</Text>
               </View>
               <Text style={styles.statLabel}>{stat.label}</Text>
@@ -158,7 +159,7 @@ const styles = StyleSheet.create({
   },
 
   name: {
-    color: '#FFFFFF',
+    color: colors.textPrimary,
     fontSize: 21,
     fontWeight: '700',
     marginBottom: 6,
@@ -207,8 +208,8 @@ const styles = StyleSheet.create({
   },
 
   statValue: {
-    color: '#FFFFFF',
-    fontSize: 20,
+    color: colors.textPrimary,
+    fontSize: fontSize.title,
     fontWeight: '700',
   },
 

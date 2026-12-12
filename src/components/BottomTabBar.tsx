@@ -1,42 +1,50 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import Ionicons from '@expo/vector-icons/Ionicons';
+import Feather from '@expo/vector-icons/Feather';
+import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import type { MainTabParamList } from '../navigation/types';
+import { colors, fontSize, iconSize } from '../theme';
 import type { IconName } from '../types/icons';
 
-export type TabName = 'home' | 'explore' | 'learning' | 'profile';
-
-const TABS: { name: TabName; label: string; icon: IconName }[] = [
-  { name: 'home', label: 'Home', icon: 'home-outline' },
-  { name: 'explore', label: 'Explore', icon: 'compass-outline' },
-  { name: 'learning', label: 'My Learning', icon: 'bookmark-outline' },
-  { name: 'profile', label: 'Profile', icon: 'person-outline' },
-];
-
-interface BottomTabBarProps {
-  active: TabName;
-  onChange: (tab: TabName) => void;
-}
+const TAB_ICONS: Record<keyof MainTabParamList, IconName> = {
+  Home: 'home',
+  Favourites: 'heart',
+  Profile: 'user',
+};
 
 /** Floating tab bar that sits above the content. */
-export default function BottomTabBar({ active, onChange }: BottomTabBarProps) {
+export default function BottomTabBar({ state, navigation }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
 
   return (
     <View style={[styles.bar, { bottom: insets.bottom + 12 }]}>
-      {TABS.map((tab) => {
-        const selected = tab.name === active;
+      {state.routes.map((route, index) => {
+        const selected = state.index === index;
+        const name = route.name as keyof MainTabParamList;
+
+        const onPress = () => {
+          const event = navigation.emit({
+            type: 'tabPress',
+            target: route.key,
+            canPreventDefault: true,
+          });
+
+          if (!selected && !event.defaultPrevented) {
+            navigation.navigate(route.name, route.params);
+          }
+        };
 
         return (
           <Pressable
-            key={tab.name}
+            key={route.key}
             style={styles.tab}
-            onPress={() => onChange(tab.name)}
+            onPress={onPress}
             accessibilityRole="tab"
             accessibilityState={{ selected }}
-            accessibilityLabel={tab.label}
+            accessibilityLabel={name}
           >
             {selected && (
               <LinearGradient
@@ -46,8 +54,8 @@ export default function BottomTabBar({ active, onChange }: BottomTabBarProps) {
                 style={styles.activeBackground}
               />
             )}
-            <Ionicons name={tab.icon} size={24} color="#FFFFFF" />
-            <Text style={styles.label}>{tab.label}</Text>
+            <Feather name={TAB_ICONS[name]} size={iconSize.medium} color={colors.textPrimary} />
+            <Text style={styles.label}>{name}</Text>
           </Pressable>
         );
       })}
@@ -67,7 +75,7 @@ const styles = StyleSheet.create({
     borderRadius: 32,
     borderWidth: 1,
     borderColor: '#21419A',
-    backgroundColor: 'rgba(2, 11, 42, 0.95)',
+    backgroundColor: 'rgba(2, 11, 42, 0.75)',
     boxShadow: '0px 0px 16px rgba(40, 80, 255, 0.35)',
   },
 
@@ -92,8 +100,8 @@ const styles = StyleSheet.create({
   },
 
   label: {
-    color: '#FFFFFF',
-    fontSize: 12,
+    color: colors.textPrimary,
+    fontSize: fontSize.caption,
     fontWeight: '500',
   },
 });

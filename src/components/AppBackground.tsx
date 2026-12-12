@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Image, StatusBar, StyleSheet, View } from 'react-native';
+import { colors } from '../theme';
 
 /** Full-screen space background shared by the screens after sign-in. */
 export default function AppBackground({ children }: { children: ReactNode }) {
@@ -20,6 +21,6 @@ export default function AppBackground({ children }: { children: ReactNode }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#020817',
+    backgroundColor: colors.background,
   },
 });

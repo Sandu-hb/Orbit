@@ -1,42 +1,32 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 
 import { NavigationBar } from 'expo-navigation-bar';
 import { Provider } from 'react-redux';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { useAppSelector } from './src/app/hooks';
+import { bootstrap } from './src/app/bootstrap';
+import { useAppDispatch } from './src/app/hooks';
 import { store } from './src/app/store';
-import MainTabs from './src/navigation/MainTabs';
-
 import SplashScreen from './src/features/auth/screens/SplashScreen';
-import LoginScreen from './src/features/auth/screens/LoginScreen';
-import RegisterScreen from './src/features/auth/screens/RegisterScreen';
+import RootNavigator from './src/navigation/RootNavigator';
 
 function AppContent() {
-  const isAuthenticated = useAppSelector((state) => state.auth.isAuthenticated);
-  const [showSplash, setShowSplash] = useState(true);
+  const dispatch = useAppDispatch();
+  const [splashDone, setSplashDone] = useState(false);
+  const [ready, setReady] = useState(false);
 
-  const [screen, setScreen] = useState<'login' | 'register'>('login');
-  const showLogin = useCallback(() => setScreen('login'), []);
-  const showRegister = useCallback(() => setScreen('register'), []);
+  // Restores the saved session and favourites while the splash screen shows.
+  useEffect(() => {
+    bootstrap(dispatch).finally(() => setReady(true));
+  }, [dispatch]);
 
-  const handleSplashFinish = useCallback(() => {
-    setShowSplash(false);
-  }, []);
+  const handleSplashFinish = useCallback(() => setSplashDone(true), []);
 
-  if (showSplash) {
+  if (!splashDone || !ready) {
     return <SplashScreen onFinish={handleSplashFinish} />;
   }
 
-  if (isAuthenticated) {
-    return <MainTabs />;
-  }
-
-  if (screen === 'register') {
-    return <RegisterScreen onLogin={showLogin} />;
-  }
-
-  return <LoginScreen onRegister={showRegister} />;
+  return <RootNavigator />;
 }
 
 export default function App() {

@@ -1,5 +1,6 @@
 import type { ComponentProps } from 'react';
 
-import type Ionicons from '@expo/vector-icons/Ionicons';
+import type Feather from '@expo/vector-icons/Feather';
 
-export type IconName = ComponentProps<typeof Ionicons>['name'];
+/** Every icon in the app comes from the Feather set. */
+export type IconName = ComponentProps<typeof Feather>['name'];

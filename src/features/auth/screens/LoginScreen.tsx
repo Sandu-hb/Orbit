@@ -1,31 +1,25 @@
 import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import Ionicons from '@expo/vector-icons/Ionicons';
+import Feather from '@expo/vector-icons/Feather';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { z } from 'zod';
 
-import { useAppDispatch, useAppSelector } from '../../../app/hooks';
+import { useAppDispatch } from '../../../app/hooks';
+import GradientButton from '../../../components/GradientButton';
+import type { LoginScreenProps } from '../../../navigation/types';
 import { secureStorage } from '../../../services/secureStorage';
+import { colors, fontSize, touchTarget } from '../../../theme';
 import { useLoginMutation } from '../authApi';
 import { setCredentials } from '../authSlice';
+import { loginSchema, type LoginForm } from '../authValidation';
 import AuthInput from '../components/AuthInput';
 import AuthLayout from '../components/AuthLayout';
 import GlowingCard from '../components/GlowingCard';
-import GradientButton from '../components/GradientButton';
 import { getErrorMessage } from '../getErrorMessage';
 
-const loginSchema = z.object({
-  username: z.string().trim().min(1, 'Enter your username'),
-  password: z.string().min(1, 'Enter your password'),
-});
-
-type LoginForm = z.infer<typeof loginSchema>;
-
-export default function LoginScreen({ onRegister }: { onRegister: () => void }) {
+export default function LoginScreen({ navigation }: LoginScreenProps) {
   const dispatch = useAppDispatch();
-  const user = useAppSelector((state) => state.auth.user);
   const [login, { isLoading, error }] = useLoginMutation();
 
   const [rememberMe, setRememberMe] = useState(true);
@@ -58,6 +52,7 @@ export default function LoginScreen({ onRegister }: { onRegister: () => void }) 
       console.warn('Could not update the saved token', storageError);
     }
 
+    // Changing the auth state swaps the login flow for the Home screen.
     dispatch(
       setCredentials({
         accessToken,
@@ -76,7 +71,7 @@ export default function LoginScreen({ onRegister }: { onRegister: () => void }) 
         <AuthInput
           control={control}
           name="username"
-          icon="person-outline"
+          icon="user"
           placeholder="Username"
           error={errors.username?.message}
           autoCapitalize="none"
@@ -86,7 +81,7 @@ export default function LoginScreen({ onRegister }: { onRegister: () => void }) 
         <AuthInput
           control={control}
           name="password"
-          icon="lock-closed-outline"
+          icon="lock"
           placeholder="Password"
           error={errors.password?.message}
           isPassword
@@ -101,18 +96,19 @@ export default function LoginScreen({ onRegister }: { onRegister: () => void }) 
           <Pressable
             style={styles.rememberContainer}
             onPress={() => setRememberMe((remember) => !remember)}
+            hitSlop={8}
             accessibilityRole="checkbox"
             accessibilityState={{ checked: rememberMe }}
           >
             <View style={[styles.checkbox, rememberMe && styles.checkboxActive]}>
-              {rememberMe && <Ionicons name="checkmark" size={15} color="#FFFFFF" />}
+              {rememberMe && <Feather name="check" size={14} color={colors.textPrimary} />}
             </View>
             <Text style={styles.rememberText}>Remember me</Text>
           </Pressable>
 
           <Pressable
             onPress={() => Alert.alert('Forgot Password', 'Password reset is not available yet.')}
-            hitSlop={8}
+            hitSlop={14}
             accessibilityRole="button"
           >
             <Text style={styles.forgotText}>Forgot Password?</Text>
@@ -124,13 +120,16 @@ export default function LoginScreen({ onRegister }: { onRegister: () => void }) 
             {getErrorMessage(error, 'Login failed. Please try again.')}
           </Text>
         )}
-        {user && <Text style={styles.successText}>Signed in as {user.firstName}</Text>}
 
         <GradientButton title="Login" onPress={() => onSubmit()} isLoading={isLoading} />
         <View style={styles.footer}>
           <View style={styles.divider} />
           <Text style={styles.footerText}>Don&apos;t have an account?</Text>
-          <Pressable onPress={onRegister} hitSlop={10} accessibilityRole="button">
+          <Pressable
+            onPress={() => navigation.navigate('Register')}
+            hitSlop={16}
+            accessibilityRole="button"
+          >
             <Text style={[styles.footerText, styles.registerLink]}>Register</Text>
           </Pressable>
           <View style={styles.divider} />
@@ -142,14 +141,14 @@ export default function LoginScreen({ onRegister }: { onRegister: () => void }) 
 
 const styles = StyleSheet.create({
   heading: {
-    color: '#FFFFFF',
-    fontSize: 24,
+    color: colors.textPrimary,
+    fontSize: fontSize.heading,
     fontWeight: '700',
     textAlign: 'center',
   },
 
   subtitle: {
-    color: '#A9B0E0',
+    color: colors.textMuted,
     fontSize: 14,
     textAlign: 'center',
     marginTop: 4,
@@ -168,6 +167,7 @@ const styles = StyleSheet.create({
   },
 
   rememberContainer: {
+    minHeight: touchTarget - 16,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
@@ -184,30 +184,23 @@ const styles = StyleSheet.create({
   },
 
   checkboxActive: {
-    backgroundColor: '#168EFF',
-    borderColor: '#168EFF',
+    backgroundColor: colors.primaryBlue,
+    borderColor: colors.primaryBlue,
   },
 
   rememberText: {
-    color: '#FFFFFF',
+    color: colors.textPrimary,
     fontSize: 13,
   },
 
   forgotText: {
-    color: '#1FA2FF',
+    color: colors.link,
     fontSize: 13,
   },
 
   errorText: {
-    color: '#FF8093',
+    color: colors.error,
     fontSize: 13,
-    textAlign: 'center',
-    marginBottom: 12,
-  },
-
-  successText: {
-    color: '#28D89A',
-    fontSize: 14,
     textAlign: 'center',
     marginBottom: 12,
   },
@@ -221,17 +214,17 @@ const styles = StyleSheet.create({
   },
 
   footerText: {
-    color: '#FFFFFF',
+    color: colors.textPrimary,
     fontSize: 12,
   },
 
   divider: {
     flex: 1,
     height: 1,
-    backgroundColor: '#34429A',
+    backgroundColor: colors.borderSubtle,
   },
 
   registerLink: {
-    color: '#1FA2FF',
+    color: colors.link,
   },
 });

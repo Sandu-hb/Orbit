@@ -1,13 +1,16 @@
-import { useState, type ComponentProps } from 'react';
+import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 
-import Ionicons from '@expo/vector-icons/Ionicons';
+import Feather from '@expo/vector-icons/Feather';
 import { Controller, type Control, type FieldPath, type FieldValues } from 'react-hook-form';
+
+import { colors, fontSize, iconSize, touchTarget } from '../../../theme';
+import type { IconName } from '../../../types/icons';
 
 type AuthInputProps<T extends FieldValues> = TextInputProps & {
   control: Control<T>;
   name: FieldPath<T>;
-  icon: ComponentProps<typeof Ionicons>['name'];
+  icon: IconName;
   placeholder: string;
   error?: string;
   /** Hides the text and shows the eye toggle. */
@@ -31,14 +34,14 @@ export default function AuthInput<T extends FieldValues>({
         name={name}
         render={({ field: { value, onChange, onBlur } }) => (
           <View style={styles.row}>
-            <Ionicons name={icon} size={22} color="#FFFFFF" />
+            <Feather name={icon} size={iconSize.medium - 2} color={colors.textPrimary} />
             <TextInput
               {...inputProps}
               style={styles.input}
               value={value}
               onChangeText={onChange}
               onBlur={onBlur}
-              placeholderTextColor="#8E99C8"
+              placeholderTextColor={colors.placeholder}
               secureTextEntry={isPassword && !visible}
               accessibilityLabel={inputProps.placeholder}
             />
@@ -49,10 +52,10 @@ export default function AuthInput<T extends FieldValues>({
                 accessibilityRole="button"
                 accessibilityLabel={`${visible ? 'Hide' : 'Show'} ${inputProps.placeholder}`}
               >
-                <Ionicons
-                  name={visible ? 'eye-outline' : 'eye-off-outline'}
-                  size={22}
-                  color="#FFFFFF"
+                <Feather
+                  name={visible ? 'eye' : 'eye-off'}
+                  size={iconSize.medium - 2}
+                  color={colors.textPrimary}
                 />
               </Pressable>
             )}
@@ -69,25 +72,25 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 14,
-    height: 46,
+    height: touchTarget,
     paddingHorizontal: 22,
     marginBottom: 12,
-    borderRadius: 23,
+    borderRadius: touchTarget / 2,
     borderWidth: 1,
-    borderColor: '#34429A',
-    backgroundColor: '#091330',
+    borderColor: colors.borderSubtle,
+    backgroundColor: colors.inputBackground,
   },
 
   input: {
     flex: 1,
     height: '100%',
-    color: '#FFFFFF',
-    fontSize: 15,
+    color: colors.textPrimary,
+    fontSize: fontSize.body,
     paddingVertical: 0,
   },
 
   error: {
-    color: '#FF8093',
+    color: colors.error,
     fontSize: 13,
     textAlign: 'center',
     marginBottom: 10,

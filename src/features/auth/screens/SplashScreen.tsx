@@ -12,6 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import OrbitLogo from '../components/OrbitLogo';
 import SplashLoader from '../components/SplashLoader';
+import { colors } from '../../../theme';
 
 interface SplashScreenProps {
   onFinish: () => void;
@@ -58,7 +59,7 @@ export default function SplashScreen({
 const styles = StyleSheet.create({
   background: {
     flex: 1,
-    backgroundColor: '#020817',
+    backgroundColor: colors.background,
   },
 
   // Centres the logo slightly above the middle of the screen, as designed.

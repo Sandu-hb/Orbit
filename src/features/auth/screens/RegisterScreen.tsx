@@ -1,33 +1,24 @@
-import { useEffect, useState } from 'react';
-import { Alert, BackHandler, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import Ionicons from '@expo/vector-icons/Ionicons';
+import Feather from '@expo/vector-icons/Feather';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { z } from 'zod';
 
+import GradientButton from '../../../components/GradientButton';
+import type { RegisterScreenProps } from '../../../navigation/types';
+import { colors, fontSize } from '../../../theme';
 import { useRegisterMutation } from '../authApi';
+import { registerSchema, splitFullName, type RegisterForm } from '../authValidation';
 import AuthInput from '../components/AuthInput';
 import AuthLayout from '../components/AuthLayout';
 import GlowingCard from '../components/GlowingCard';
-import GradientButton from '../components/GradientButton';
 import { getErrorMessage } from '../getErrorMessage';
 
-const registerSchema = z
-  .object({
-    fullName: z.string().trim().min(2, 'Enter your full name'),
-    email: z.string().trim().pipe(z.email('Enter a valid email address')),
-    password: z.string().min(6, 'Use at least 6 characters'),
-    confirmPassword: z.string().min(1, 'Confirm your password'),
-  })
-  .refine((form) => form.password === form.confirmPassword, {
-    path: ['confirmPassword'],
-    message: 'Passwords do not match',
-  });
+export default function RegisterScreen({ navigation }: RegisterScreenProps) {
+  // Register is always opened from Login, so going back returns there.
+  const goToLogin = () => navigation.goBack();
 
-type RegisterForm = z.infer<typeof registerSchema>;
-
-export default function RegisterScreen({ onLogin }: { onLogin: () => void }) {
   const [register, { isLoading, error }] = useRegisterMutation();
   const [accepted, setAccepted] = useState(false);
   const [showTermsError, setShowTermsError] = useState(false);
@@ -41,32 +32,21 @@ export default function RegisterScreen({ onLogin }: { onLogin: () => void }) {
     defaultValues: { fullName: '', email: '', password: '', confirmPassword: '' },
   });
 
-  // The Android back button returns to login instead of closing the app.
-  useEffect(() => {
-    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      onLogin();
-      return true;
-    });
-
-    return () => subscription.remove();
-  }, [onLogin]);
-
   const onSubmit = handleSubmit(async ({ fullName, email, password }) => {
     if (!accepted) {
       setShowTermsError(true);
       return;
     }
 
-    const [firstName, ...rest] = fullName.split(/\s+/);
-    const result = await register({ firstName, lastName: rest.join(' '), email, password });
+    const result = await register({ ...splitFullName(fullName), email, password });
 
     if (result.error) return;
 
     Alert.alert(
       'Demo registration',
-      'The demo server does not save new accounts, so you cannot sign in with this one.'
+      'Your account was created on the demo server, but DummyJSON does not save new accounts. Sign in with a demo account such as emilys / emilyspass.'
     );
-    onLogin();
+    goToLogin();
   });
 
   return (
@@ -78,7 +58,7 @@ export default function RegisterScreen({ onLogin }: { onLogin: () => void }) {
         <AuthInput
           control={control}
           name="fullName"
-          icon="person-outline"
+          icon="user"
           placeholder="Full Name"
           error={errors.fullName?.message}
           autoCapitalize="words"
@@ -87,7 +67,7 @@ export default function RegisterScreen({ onLogin }: { onLogin: () => void }) {
         <AuthInput
           control={control}
           name="email"
-          icon="mail-outline"
+          icon="mail"
           placeholder="Email Address"
           error={errors.email?.message}
           keyboardType="email-address"
@@ -98,7 +78,7 @@ export default function RegisterScreen({ onLogin }: { onLogin: () => void }) {
         <AuthInput
           control={control}
           name="password"
-          icon="lock-closed-outline"
+          icon="lock"
           placeholder="Password"
           error={errors.password?.message}
           isPassword
@@ -108,7 +88,7 @@ export default function RegisterScreen({ onLogin }: { onLogin: () => void }) {
         <AuthInput
           control={control}
           name="confirmPassword"
-          icon="lock-closed-outline"
+          icon="lock"
           placeholder="Confirm Password"
           error={errors.confirmPassword?.message}
           isPassword
@@ -124,13 +104,13 @@ export default function RegisterScreen({ onLogin }: { onLogin: () => void }) {
               setAccepted((value) => !value);
               setShowTermsError(false);
             }}
-            hitSlop={12}
+            hitSlop={14}
             accessibilityRole="checkbox"
             accessibilityState={{ checked: accepted }}
             accessibilityLabel="I agree to the Terms and Conditions"
           >
             <View style={[styles.checkbox, accepted && styles.checkboxActive]}>
-              {accepted && <Ionicons name="checkmark" size={15} color="#FFFFFF" />}
+              {accepted && <Feather name="check" size={14} color={colors.textPrimary} />}
             </View>
           </Pressable>
           <Text style={styles.termsText}>
@@ -154,12 +134,17 @@ export default function RegisterScreen({ onLogin }: { onLogin: () => void }) {
           </Text>
         )}
 
-        <GradientButton title="Register" onPress={() => onSubmit()} isLoading={isLoading} />
+        <GradientButton
+          title="Register"
+          onPress={() => onSubmit()}
+          isLoading={isLoading}
+          icon="arrow-right"
+        />
 
         <View style={styles.footer}>
           <View style={styles.divider} />
           <Text style={styles.footerText}>Already have an account?</Text>
-          <Pressable onPress={onLogin} hitSlop={10} accessibilityRole="button">
+          <Pressable onPress={goToLogin} hitSlop={16} accessibilityRole="button">
             <Text style={[styles.footerText, styles.link]}>Login</Text>
           </Pressable>
           <View style={styles.divider} />
@@ -171,14 +156,14 @@ export default function RegisterScreen({ onLogin }: { onLogin: () => void }) {
 
 const styles = StyleSheet.create({
   heading: {
-    color: '#FFFFFF',
-    fontSize: 24,
+    color: colors.textPrimary,
+    fontSize: fontSize.heading,
     fontWeight: '700',
     textAlign: 'center',
   },
 
   subtitle: {
-    color: '#A9B0E0',
+    color: colors.textMuted,
     fontSize: 14,
     textAlign: 'center',
     marginTop: 4,
@@ -204,22 +189,22 @@ const styles = StyleSheet.create({
   },
 
   checkboxActive: {
-    backgroundColor: '#168EFF',
-    borderColor: '#168EFF',
+    backgroundColor: colors.primaryBlue,
+    borderColor: colors.primaryBlue,
   },
 
   termsText: {
     flexShrink: 1,
-    color: '#FFFFFF',
+    color: colors.textPrimary,
     fontSize: 13,
   },
 
   link: {
-    color: '#1FA2FF',
+    color: colors.link,
   },
 
   errorText: {
-    color: '#FF8093',
+    color: colors.error,
     fontSize: 13,
     textAlign: 'center',
     marginBottom: 12,
@@ -234,13 +219,13 @@ const styles = StyleSheet.create({
   },
 
   footerText: {
-    color: '#FFFFFF',
+    color: colors.textPrimary,
     fontSize: 12,
   },
 
   divider: {
     flex: 1,
     height: 1,
-    backgroundColor: '#34429A',
+    backgroundColor: colors.borderSubtle,
   },
 });

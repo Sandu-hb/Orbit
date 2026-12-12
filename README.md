@@ -1,0 +1,140 @@
+# Orbit
+
+Orbit is a space and science discovery app built with React Native and Expo. Users sign in, scroll through the latest spaceflight news, open an article's details and save favourites that stay on the phone after the app restarts.
+
+IN3210 Mobile Applications Development, Assignment 2.
+
+| | |
+|---|---|
+| **Domain** (last digit 7) | Space & Science |
+| **Twist** (second-last digit 2) | Infinite scroll |
+| **News API** | [Spaceflight News API v4](https://api.spaceflightnewsapi.net/v4/docs/) |
+| **Auth API** | [DummyJSON](https://dummyjson.com/docs/auth) |
+
+## Screenshots
+
+| Login | Home | Details | Favourites | Infinite scroll |
+|---|---|---|---|---|
+| ![Login](docs/screenshots/login.png) | ![Home](docs/screenshots/home.png) | ![Details](docs/screenshots/details.png) | ![Favourites](docs/screenshots/favourites.png) | ![Loading more](docs/screenshots/infinite-scroll.png) |
+
+## Features
+
+- **Login and registration** with validation (react-hook-form + Zod) and clear error messages under each field.
+- **Secure token storage:** the DummyJSON token is saved with `expo-secure-store` (Android Keystore / iOS Keychain) when "Remember me" is on, and the session is restored when the app starts. Logout deletes the token and clears the session.
+- **Home:** a greeting with the user's name, a swipeable carousel of the newest articles, and the "Latest Discoveries" list with infinite scroll.
+- **Details:** receives only the article id, loads the article itself, and has a favourite button and a "Read full article" link.
+- **Favourites tab:** add or remove favourites from the list or the Details screen. They are saved with AsyncStorage and are still there after a restart.
+- **Loading, error (with retry) and empty states** on every screen that loads data.
+- **Profile:** the user's name and email, stats from their favourites, and logout with confirmation.
+- Feather icons everywhere, theme tokens for colours, spacing and type, and touch targets of at least 48 dp.
+
+## Infinite scroll (the twist)
+
+- `getArticles` in [articlesApi.ts](src/features/articles/articlesApi.ts) is an RTK Query **infinite query**. Each page asks the API for 10 articles, using `offset` to say where the page starts. `getNextPageParam` stops when the API's `next` link is empty.
+- [HomeScreen.tsx](src/features/home/screens/HomeScreen.tsx) shows the pages in a `FlatList`. When the user scrolls within half a screen of the end (`onEndReachedThreshold={0.5}`), `fetchNextPage()` loads the next page. It is only called when there is a next page and none is already loading, so one scroll can't load the same page twice.
+- While a page loads, the list footer shows **"Loading more articles…"**. If it fails, the footer says "Could not load more. Tap to retry". At the end it says "You're all caught up".
+- **Pull to refresh** calls `refetch({ refetchCachedPages: false })`, which loads the first page again and drops the old pages.
+- **No duplicate items:** the API pages by offset. If a new article is published while the user scrolls, every article moves down one place and the next page repeats one already shown. `uniqueById` in [articleUtils.ts](src/features/articles/articleUtils.ts) removes those repeats before the list is drawn, and a test covers this case.
+
+## Setup
+
+Requirements: Node.js 20 or later, and the Expo Go app on an Android or iOS phone (or an emulator).
+
+```bash
+git clone <this repository>
+cd Orbit
+npm install
+npx expo start
+```
+
+Scan the QR code with Expo Go (Android) or the Camera app (iOS).
+
+**Demo login:** username `emilys`, password `emilyspass`. DummyJSON only simulates registration, so new accounts can't sign in. After registering, the app returns to Login.
+
+### Scripts
+
+| Command | What it does |
+|---|---|
+| `npm start` | Starts the Expo dev server |
+| `npm test` | Runs the Jest tests |
+| `npm run lint` | Runs ESLint (`expo lint`) |
+| `npm run typecheck` | Runs the TypeScript compiler without output |
+
+## Architecture
+
+```
+App.tsx                      Redux Provider, splash screen, then RootNavigator
+src/
+  app/                       Redux store, typed hooks, start-up work (bootstrap.ts)
+  navigation/                Navigators and typed route params (types.ts)
+  components/                Shared UI: tab bar, buttons, empty/error states, background
+  theme/                     Design tokens: colours, spacing, radius, font sizes
+  services/                  Storage: secureStorage (token), favouritesStorage
+  features/
+    auth/                    authApi, authSlice, validation, Login/Register screens
+    articles/                articlesApi, types, utils, ArticleCard, Details screen
+    home/                    Home screen and featured carousel
+    favourites/              favouritesSlice, save listener, Favourites screen
+    profile/                 Profile screen and its components
+__tests__/                   Jest tests
+```
+
+Each feature folder holds its own API calls, state and screens. Screens don't call `fetch` or storage directly: API calls live in RTK Query `*Api.ts` files, state in slices, and storage in `services/`.
+
+### Navigation
+
+```
+RootNavigator (NavigationContainer)
+├── AuthNavigator (native stack)            shown when signed out
+│   ├── Login
+│   └── Register
+└── AppNavigator (native stack)             shown when signed in
+    ├── Tabs (bottom tabs, custom floating tab bar)
+    │   ├── Home
+    │   ├── Favourites
+    │   └── Profile
+    └── Details { articleId: number }
+```
+
+All route params are typed in [navigation/types.ts](src/navigation/types.ts). The global `ReactNavigation.RootParamList` declaration makes `navigation.navigate('Details', { articleId })` type-checked everywhere.
+
+### State management
+
+| State | Where | Persisted |
+|---|---|---|
+| Articles (list and details) | RTK Query `articlesApi` cache | No (fetched again) |
+| Login / register / current user | RTK Query `authApi` | — |
+| Signed-in user and token | `authSlice` | Token in SecureStore |
+| Favourites | `favouritesSlice` | AsyncStorage, via listener middleware |
+
+**Why Redux Toolkit with RTK Query:** most of the async work is loading data from APIs. RTK Query handles loading and error flags, caching, retries and paging for us, including the infinite query used for the twist. With thunks, I would have written that logic by hand for every request. The few things that aren't API calls (favourites, the session) are small slices. Saving favourites is a side effect, so it runs in a listener middleware ([favouritesListener.ts](src/features/favourites/favouritesListener.ts)), which keeps the reducers pure and easy to test.
+
+## Testing
+
+```bash
+npm test
+```
+
+| Test file | What it checks |
+|---|---|
+| [favouritesSlice.test.ts](__tests__/favouritesSlice.test.ts) | Adding, removing, toggling and loading favourites |
+| [authValidation.test.ts](__tests__/authValidation.test.ts) | Login and registration rules and their error messages |
+| [articleUtils.test.ts](__tests__/articleUtils.test.ts) | Removing duplicate articles between pages, and the "time ago" labels |
+| [authSlice.test.ts](__tests__/authSlice.test.ts) | Signing in, and logout clearing the whole session |
+
+## Key decisions
+
+> TODO (student): rewrite each decision below in your own words before submitting.
+
+1. **RTK Query instead of thunks.** The app mostly reads from two APIs. RTK Query gives loading, error and cached data from one hook, and its infinite query handles paging for the twist, so there is much less code to write and test than with hand-written thunks.
+2. **Feature-based folders.** Everything for one feature (API, slice, screens, components) sits in one folder, so a change to favourites, for example, stays inside `features/favourites`. Shared pieces live in `components/`, `theme/` and `services/`.
+3. **Details receives only an id.** If the whole article were passed in the route, the screen could show stale data and the route params would get large. The screen loads the article itself with `getArticleById`, so it works no matter where it was opened from.
+4. **Token in SecureStore, favourites in AsyncStorage.** The token gives access to the account, so it goes into the phone's Keystore/Keychain through `expo-secure-store`. Favourites aren't secret and can be larger, so AsyncStorage is enough for them.
+5. **Removing duplicates in the list instead of trusting the API.** Offset paging repeats an article whenever a new one is published while the user scrolls, so the list is always filtered by id before it is drawn.
+6. **Expo instead of the React Native CLI.** Expo Go let me test on a real phone without Android Studio, and the Expo modules (SecureStore, LinearGradient) work in it without a native build.
+
+## Other notes
+
+- **Different API:** none. The app uses the suggested Spaceflight News API.
+- The Spaceflight News API has no categories or reading times, so cards show the news source and how long ago the article was published.
+- Edit Profile, Change Password, Appearance and Settings on the Profile screen are placeholders.

@@ -1,0 +1,118 @@
+import { useCallback } from 'react';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
+
+import { LinearGradient } from 'expo-linear-gradient';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { useAppDispatch, useAppSelector } from '../../../app/hooks';
+import AppBackground from '../../../components/AppBackground';
+import StateMessage from '../../../components/StateMessage';
+import type { TabScreenProps } from '../../../navigation/types';
+import { colors, fontSize, spacing } from '../../../theme';
+import type { Article } from '../../articles/articleTypes';
+import ArticleCard from '../../articles/components/ArticleCard';
+import { removeFavourite, selectFavourites } from '../favouritesSlice';
+
+export default function FavouritesScreen({ navigation }: TabScreenProps<'Favourites'>) {
+  const insets = useSafeAreaInsets();
+  const dispatch = useAppDispatch();
+  const favourites = useAppSelector(selectFavourites);
+
+  const openArticle = useCallback(
+    (articleId: number) => navigation.navigate('Details', { articleId }),
+    [navigation]
+  );
+
+  const handleRemove = useCallback(
+    (article: Article) => dispatch(removeFavourite(article.id)),
+    [dispatch]
+  );
+
+  const count = favourites.length;
+
+  return (
+    <AppBackground>
+      <FlatList
+        data={favourites}
+        keyExtractor={(article) => String(article.id)}
+        renderItem={({ item }) => (
+          <ArticleCard
+            article={item}
+            isFavourite
+            onOpen={openArticle}
+            onToggleFavourite={handleRemove}
+          />
+        )}
+        ListHeaderComponent={
+          <View style={styles.header}>
+            <Text style={styles.title} accessibilityRole="header">
+              Favourites
+            </Text>
+            <Text style={styles.subtitle}>
+              {count === 1 ? '1 saved article' : `${count} saved articles`}
+            </Text>
+            <LinearGradient
+              colors={colors.accentGradient}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={styles.accent}
+            />
+          </View>
+        }
+        ListEmptyComponent={
+          <StateMessage
+            icon="heart"
+            title="No favourites yet"
+            message="Tap the heart on any article to save it here."
+            actionLabel="Browse articles"
+            onAction={() => navigation.navigate('Home')}
+          />
+        }
+        ItemSeparatorComponent={Separator}
+        contentContainerStyle={[
+          styles.content,
+          { paddingTop: insets.top + spacing.xl, paddingBottom: insets.bottom + 110 },
+        ]}
+        showsVerticalScrollIndicator={false}
+      />
+    </AppBackground>
+  );
+}
+
+function Separator() {
+  return <View style={styles.separator} />;
+}
+
+const styles = StyleSheet.create({
+  content: {
+    paddingHorizontal: spacing.lg,
+  },
+
+  header: {
+    marginBottom: spacing.lg,
+    paddingHorizontal: spacing.xs,
+  },
+
+  title: {
+    color: colors.textPrimary,
+    fontSize: fontSize.display,
+    fontWeight: '700',
+  },
+
+  subtitle: {
+    color: colors.textSecondary,
+    fontSize: fontSize.body,
+    marginTop: spacing.xs,
+  },
+
+  accent: {
+    width: 52,
+    height: 4,
+    borderRadius: 2,
+    marginTop: spacing.md,
+  },
+
+  separator: {
+    height: 10,
+  },
+});

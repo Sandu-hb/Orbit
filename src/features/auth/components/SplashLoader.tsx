@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 
 import {
   View,
@@ -9,7 +9,8 @@ import {
 } from 'react-native';
 
 export default function SplashLoader() {
-  const rotation = useRef(new Animated.Value(0)).current;
+  // useState keeps the same Animated.Value for the whole life of the component.
+  const [rotation] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
     const animation = Animated.loop(

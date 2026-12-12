@@ -12,6 +12,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import OrbitLogo from './OrbitLogo';
+import { colors } from '../../../theme';
 
 interface AuthLayoutProps {
   /** Where the content below the logo starts, as a fraction of screen height. */
@@ -69,7 +70,7 @@ export default function AuthLayout({ contentTop, logoGap, children }: AuthLayout
 const styles = StyleSheet.create({
   background: {
     flex: 1,
-    backgroundColor: '#020817',
+    backgroundColor: colors.background,
   },
 
   backgroundImage: {
