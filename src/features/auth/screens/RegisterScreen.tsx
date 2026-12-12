@@ -7,7 +7,7 @@ import { useForm } from 'react-hook-form';
 
 import GradientButton from '../../../components/GradientButton';
 import type { RegisterScreenProps } from '../../../navigation/types';
-import { colors, fontSize } from '../../../theme';
+import { colors, fontSize, touchTarget } from '../../../theme';
 import { useRegisterMutation } from '../authApi';
 import { registerSchema, splitFullName, type RegisterForm } from '../authValidation';
 import AuthInput from '../components/AuthInput';
@@ -113,16 +113,18 @@ export default function RegisterScreen({ navigation }: RegisterScreenProps) {
               {accepted && <Feather name="check" size={14} color={colors.textPrimary} />}
             </View>
           </Pressable>
-          <Text style={styles.termsText}>
-            I agree to the{' '}
-            <Text
-              style={styles.link}
-              accessibilityRole="link"
+          <View style={styles.termsLabel}>
+            <Text style={styles.termsText}>I agree to the </Text>
+            {/* A Pressable, not a nested Text, so the link gets a full 48 dp tap area. */}
+            <Pressable
               onPress={() => Alert.alert('Terms & Conditions', 'The terms are not available yet.')}
+              style={styles.textLink}
+              hitSlop={14}
+              accessibilityRole="link"
             >
-              Terms & Conditions
-            </Text>
-          </Text>
+              <Text style={[styles.termsText, styles.link]}>Terms & Conditions</Text>
+            </Pressable>
+          </View>
         </View>
 
         {showTermsError && (
@@ -139,7 +141,7 @@ export default function RegisterScreen({ navigation }: RegisterScreenProps) {
         <View style={styles.footer}>
           <View style={styles.divider} />
           <Text style={styles.footerText}>Already have an account?</Text>
-          <Pressable onPress={goToLogin} hitSlop={16} accessibilityRole="button">
+          <Pressable onPress={goToLogin} style={styles.footerLink} hitSlop={16} accessibilityRole="button">
             <Text style={[styles.footerText, styles.link]}>Login</Text>
           </Pressable>
           <View style={styles.divider} />
@@ -188,14 +190,31 @@ const styles = StyleSheet.create({
     borderColor: colors.primaryBlue,
   },
 
-  termsText: {
+  termsLabel: {
     flexShrink: 1,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+  },
+
+  termsText: {
     color: colors.textPrimary,
     fontSize: 13,
   },
 
   link: {
     color: colors.link,
+  },
+
+  // Small text links: minHeight + hitSlop on both sides = 48 dp tap area.
+  textLink: {
+    minHeight: touchTarget - 28,
+    justifyContent: 'center',
+  },
+
+  footerLink: {
+    minHeight: touchTarget - 32,
+    justifyContent: 'center',
   },
 
   errorText: {

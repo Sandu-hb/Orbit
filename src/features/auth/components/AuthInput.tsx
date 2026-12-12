@@ -48,7 +48,8 @@ export default function AuthInput<T extends FieldValues>({
             {isPassword && (
               <Pressable
                 onPress={() => setVisible((shown) => !shown)}
-                hitSlop={12}
+                // 20 dp icon + 14 on each side = 48 dp tap area.
+                hitSlop={14}
                 accessibilityRole="button"
                 accessibilityLabel={`${visible ? 'Hide' : 'Show'} ${inputProps.placeholder}`}
               >

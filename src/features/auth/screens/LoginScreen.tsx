@@ -98,6 +98,7 @@ export default function LoginScreen({ navigation }: LoginScreenProps) {
 
           <Pressable
             onPress={() => Alert.alert('Forgot Password', 'Password reset is not available yet.')}
+            style={styles.textLink}
             hitSlop={14}
             accessibilityRole="button"
           >
@@ -117,6 +118,7 @@ export default function LoginScreen({ navigation }: LoginScreenProps) {
           <Text style={styles.footerText}>Don&apos;t have an account?</Text>
           <Pressable
             onPress={() => navigation.navigate('Register')}
+            style={styles.footerLink}
             hitSlop={16}
             accessibilityRole="button"
           >
@@ -186,6 +188,17 @@ const styles = StyleSheet.create({
   forgotText: {
     color: colors.link,
     fontSize: 13,
+  },
+
+  // Small text links: minHeight + hitSlop on both sides = 48 dp tap area.
+  textLink: {
+    minHeight: touchTarget - 28,
+    justifyContent: 'center',
+  },
+
+  footerLink: {
+    minHeight: touchTarget - 32,
+    justifyContent: 'center',
   },
 
   errorText: {
