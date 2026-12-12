@@ -58,7 +58,7 @@ export const colors = {
     border: 'rgba(190, 160, 255, 0.45)',
   },
 
-  /** Round icon button, such as the heart on the Details screen. */
+  /** Round icon button: the heart on the Details screen. */
   roundButton: {
     border: 'rgba(70, 100, 190, 0.6)',
     background: 'rgba(6, 21, 62, 0.85)',

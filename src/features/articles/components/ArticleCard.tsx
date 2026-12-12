@@ -2,9 +2,9 @@ import { memo } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import Feather from '@expo/vector-icons/Feather';
-import { LinearGradient } from 'expo-linear-gradient';
 
 import { colors, fontSize, iconSize, radius, spacing, touchTarget } from '../../../theme';
+import FavouriteButton from '../../favourites/components/FavouriteButton';
 import type { Article } from '../articleTypes';
 import { formatShortDate, timeAgo } from '../formatDate';
 
@@ -56,29 +56,15 @@ function ArticleCard({ article, isFavourite, onOpen, onToggleFavourite }: Articl
         </View>
       </View>
 
-      <Pressable
-        onPress={() => onToggleFavourite(article)}
-        style={styles.heart}
-        accessibilityRole="button"
-        accessibilityState={{ selected: isFavourite }}
-        accessibilityLabel={isFavourite ? 'Remove from favourites' : 'Add to favourites'}
-      >
-        {isFavourite ? (
-          // Feather has no filled heart, so a saved article gets a dark blue circle behind it.
-          <LinearGradient
-            colors={colors.activeGradient}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={styles.heartCircle}
-          >
-            <Feather name="heart" size={iconSize.medium - 2} color={colors.textPrimary} />
-          </LinearGradient>
-        ) : (
-          <View style={styles.heartCircle}>
-            <Feather name="heart" size={iconSize.medium - 2} color={colors.textPrimary} />
-          </View>
-        )}
-      </Pressable>
+      {/* Feather has no filled heart, so a saved article gets a dark blue circle behind it. */}
+      <View style={styles.heart}>
+        <FavouriteButton
+          isFavourite={isFavourite}
+          onPress={() => onToggleFavourite(article)}
+          size={34}
+          iconSize={iconSize.medium - 2}
+        />
+      </View>
     </Pressable>
   );
 }
@@ -175,14 +161,6 @@ const styles = StyleSheet.create({
     right: 2,
     width: touchTarget,
     height: touchTarget,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-
-  heartCircle: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -1,4 +1,4 @@
-import { Alert, Image, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Image, Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import Feather from '@expo/vector-icons/Feather';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -9,13 +9,13 @@ import AppBackground from '../../../components/AppBackground';
 import GradientButton from '../../../components/GradientButton';
 import StateMessage, { LoadingState } from '../../../components/StateMessage';
 import type { DetailsScreenProps } from '../../../navigation/types';
-import { colors, fontSize, iconSize, radius, spacing, touchTarget } from '../../../theme';
+import { colors, fontSize, iconSize, radius, spacing } from '../../../theme';
+import FavouriteButton from '../../favourites/components/FavouriteButton';
 import { selectIsFavourite, toggleFavourite } from '../../favourites/favouritesSlice';
 import { useGetArticleByIdQuery } from '../articlesApi';
 import { formatShortDate, timeAgo } from '../formatDate';
 
 const HERO_HEIGHT = 300;
-const SMALL_BUTTON = 30;
 
 export default function ArticleDetailsScreen({ route }: DetailsScreenProps) {
   // Only the id arrives through navigation. The article itself is loaded here.
@@ -92,12 +92,13 @@ export default function ArticleDetailsScreen({ route }: DetailsScreenProps) {
                 {article.news_site}
               </Text>
             </View>
-            <RoundButton
-              icon="heart"
-              label={isFavourite ? 'Remove from favourites' : 'Add to favourites'}
-              active={isFavourite}
-              small
+            <FavouriteButton
+              isFavourite={isFavourite}
               onPress={() => dispatch(toggleFavourite(article))}
+              size={30}
+              iconSize={14}
+              circleStyle={styles.heartCircle}
+              activeCircleStyle={styles.heartCircleActive}
             />
           </View>
 
@@ -134,81 +135,20 @@ export default function ArticleDetailsScreen({ route }: DetailsScreenProps) {
   );
 }
 
-interface RoundButtonProps {
-  icon: 'heart';
-  label: string;
-  onPress: () => void;
-  active?: boolean;
-  /** A smaller circle. hitSlop keeps the tap area at the full touch target. */
-  small?: boolean;
-}
-
-function RoundButton({ icon, label, onPress, active = false, small = false }: RoundButtonProps) {
-  return (
-    <Pressable
-      onPress={onPress}
-      hitSlop={small ? (touchTarget - SMALL_BUTTON) / 2 : undefined}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ selected: active }}
-      style={({ pressed }) => [
-        styles.roundButton,
-        small && styles.roundButtonSmall,
-        active && styles.roundButtonActive,
-        pressed && styles.pressed,
-      ]}
-    >
-      {active && (
-        <LinearGradient
-          colors={colors.activeGradient}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.roundButtonFill}
-        />
-      )}
-      <Feather name={icon} size={small ? 14 : iconSize.medium} color={colors.textPrimary} />
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
   center: {
     flex: 1,
     justifyContent: 'center',
   },
 
-  roundButton: {
-    width: touchTarget,
-    height: touchTarget,
-    borderRadius: touchTarget / 2,
-    alignItems: 'center',
-    justifyContent: 'center',
+  heartCircle: {
     borderWidth: 1,
     borderColor: colors.roundButton.border,
     backgroundColor: colors.roundButton.background,
   },
 
-  roundButtonSmall: {
-    width: SMALL_BUTTON,
-    height: SMALL_BUTTON,
-    borderRadius: SMALL_BUTTON / 2,
-  },
-
-  roundButtonActive: {
-    overflow: 'hidden',
+  heartCircleActive: {
     borderColor: colors.activeBorder,
-  },
-
-  roundButtonFill: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-  },
-
-  pressed: {
-    opacity: 0.7,
   },
 
   hero: {

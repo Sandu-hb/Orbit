@@ -34,6 +34,17 @@ Taken on an Android phone in Expo Go.
 - **Profile:** the user's name and email, stats from their favourites, and logout with confirmation.
 - Feather icons everywhere, theme tokens for colours, spacing and type, and touch targets of at least 48 dp.
 
+## Bonus features
+
+### Animated favourite button (Reanimated)
+
+[FavouriteButton.tsx](src/features/favourites/components/FavouriteButton.tsx) is the heart on every article card and on the Details screen. It uses `react-native-reanimated`, so the animation runs on the UI thread and stays smooth while the list scrolls.
+
+- **Saving:** the heart squeezes and springs back (`withSequence` + `withSpring`), a cyan ring bursts out and fades, and the dark blue fill fades in.
+- **Removing:** the heart gives a smaller squeeze and the fill fades out.
+- The fill follows the saved state, not the tap. Removing an article on Details therefore also updates its heart in the list.
+- Reanimated skips the motion when the phone's "Reduce motion" setting is on.
+
 ## Infinite scroll (the twist)
 
 - `getArticles` in [articlesApi.ts](src/features/articles/articlesApi.ts) is an RTK Query **infinite query**. Each page asks the API for 10 articles, using `offset` to say where the page starts. `getNextPageParam` stops when the API's `next` link is empty.
